@@ -1,5 +1,5 @@
 
-# extgen – Architecture & Developer Documentation 🧠⚙️
+# extgen - Architecture & Developer Documentation 🧠⚙️
 
 This document explains the internal architecture of **extgen**, a schema-driven, multi-platform code generation tool for GameMaker extensions.
 
