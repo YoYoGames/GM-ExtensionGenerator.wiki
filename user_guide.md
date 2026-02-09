@@ -9,23 +9,23 @@ This document explains **how to use extgen**, **how to configure it**, and **wha
 
 ## Table of Contents
 
-1. Overview
-2. Installation & Invocation
-3. Project Initialization
-4. Configuration File Overview
-5. Profiles
-6. GML Generation
-7. Targets (Platforms)
+1. [Overview](#1-overview)
+2. [Installation & Invocation](#2-installation--invocation)
+3. [Project Initialization](#3-project-initialization---init)
+4. [Configuration File Overview](#4-configuration-file-overview)
+5. [Profiles](#5-profiles)
+6. [GML Generation](#5-gml-generation)
+7. [Targets (Platforms)](#7-targets-platforms)
 
-   * Desktop
-   * Android
-   * Apple Mobile (iOS / tvOS)
-   * Consoles
-8. Build System Configuration
-9. Extras (Documentation)
-10. Path Resolution Rules
-11. Common Workflows
-12. Minimal Examples
+   * [Desktop](#desktop-targets)
+   * [Android](#android)
+   * [Apple Mobile (iOS / tvOS)](#apple-mobile-ios--tvos)
+   * [Consoles](#consoles)
+8. [Build System Configuration](#8-build-system-configuration)
+9. [Extras (Documentation)](#9-extras-documentation)
+10. [Path Resolution Rules](#10-path-resolution-rules)
+11. [Common Workflows](#11-common-workflows)
+12. [Minimal Examples](#12-minimal-examples)
 
 ---
 
@@ -163,7 +163,13 @@ Controls GameMaker binding generation.
 | `declarationsFile` | Declaration-only GML file    |
 | `runtimeFilename`  | Runtime script base name     |
 
-> GML bindings are typically required for any GameMaker extension.
+> [!NOTE]
+>
+> GML bindings are typically required for any GameMaker extension. The `emitRuntime` option is responsible to emit the runtime support functions required by generated code (also known as the official GMExtensioCore).
+
+> [!IMPORTANT]
+>
+> Due to the nature of the GameMaker asset system, the tool won't create or attempt to register new assets into your project. Is up to the final user to make sure the `outputFile` is a relative path to the `.gml` file **that already exists** within your project (or its contents need to be manually copied into the IDE). Regarding `declarationsFile` this is a text (.yy) file that needs to be manually appended to your extensions `.yy` file inside the functions array.
 
 ---
 
@@ -216,7 +222,9 @@ These targets:
 | `jni`    | Pure JNI (C++) |
 
 > [!NOTE]
-> `jni` mode **requires C++ bindings** (these are actumatically generated for you).
+>
+> * `jni` mode requires C++ bindings (useful for wrapping third party c++ shared libraries)
+> * `java` and `kotlin` are pure source code generation and won't result in a buildable preset
 
 ---
 
@@ -241,7 +249,8 @@ These targets:
 | `native` | Obj-C wrapper over C++ core |
 
 > [!NOTE]
-> `native` mode **requires C++ bindings** (these are actumatically generated for you).
+>
+> * `native` mode requires C++ bindings
 
 ---
 
@@ -273,9 +282,11 @@ Example:
 }
 ```
 
-* `userProps` is required
-* extgen **does not ship SDK files**
-* You must provide your own `.props`
+> [!IMPORTANT]
+>
+> * `userProps` is required (it lives within your SDK folder)
+> * extgen **does not ship SDK files**
+> * You must provide your own `.props`
 
 ---
 
