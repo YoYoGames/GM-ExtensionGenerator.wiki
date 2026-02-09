@@ -1,6 +1,6 @@
-# extgen — User Manual
+# extgen — User Manual 🧩⚙️
 
-**extgen** is a schema-driven code generator for **GameMaker native extensions**.
+**extgen** is a **schema-driven code generator** for **GameMaker native extensions**.
 It generates **language bindings**, **platform glue code**, and **CMake build systems** for all supported GameMaker targets from a single IDL input.
 
 This document explains **how to use extgen**, **how to configure it**, and **what each option does**.
@@ -14,15 +14,15 @@ This document explains **how to use extgen**, **how to configure it**, and **wha
 3. [Project Initialization](#3-project-initialization---init)
 4. [Configuration File Overview](#4-configuration-file-overview)
 5. [Profiles](#5-profiles)
-6. [GML Generation](#5-gml-generation)
+6. [GML Generation](#6-gml-generation-gml)
 7. [Targets (Platforms)](#7-targets-platforms)
 
    * [Desktop](#desktop-targets)
    * [Android](#android)
    * [Apple Mobile (iOS / tvOS)](#apple-mobile-ios--tvos)
    * [Consoles](#consoles)
-8. [Build System Configuration](#8-build-system-configuration)
-9. [Extras (Documentation)](#9-extras-documentation)
+8. [Build System Configuration](#8-build-system-configuration-build)
+9. [Extras (Documentation)](#9-extras)
 10. [Path Resolution Rules](#10-path-resolution-rules)
 11. [Common Workflows](#11-common-workflows)
 12. [Minimal Examples](#12-minimal-examples)
@@ -33,17 +33,19 @@ This document explains **how to use extgen**, **how to configure it**, and **wha
 
 extgen takes a **GMIDL schema** (`.gmidl`, `.json`, etc.) and produces:
 
-* C++ native bindings
-* GML bindings
-* Platform glue code (Android, iOS, consoles, etc.)
-* A complete **CMake project**
-* Optional documentation
+* 🧠 C++ native bindings
+* 🎮 GML bindings
+* 🔌 Platform glue code (Android, iOS, consoles, etc.)
+* 🏗️ A complete **CMake project**
+* 📚 Optional documentation
 
-Everything is controlled through a **JSON config file** validated by a generated **JSON Schema**.
+Everything is controlled through a **JSON configuration file** validated by a generated **JSON Schema**.
+
+If the schema validates, extgen will run.
 
 ---
 
-## 2. Installation & Invocation
+## 2. Installation & Invocation 🚀
 
 ### Basic usage
 
@@ -62,11 +64,11 @@ This creates:
 * `config.json`
 * `extgen.schema.json`
 
-The config file will automatically reference the schema.
+The config file automatically references the schema for editor validation and auto-completion.
 
 ---
 
-## 3. Project Initialization (`--init`)
+## 3. Project Initialization (`--init`) 🏁
 
 When you run:
 
@@ -76,17 +78,18 @@ extgen --init ./my-extension
 
 extgen will:
 
-1. Generate a **JSON Schema** describing all supported options
-2. Create a minimal `config.json`
-3. Set the `$schema` property automatically
+1. 🧾 Generate a **JSON Schema** describing all supported options
+2. 📄 Create a minimal `config.json`
+3. 🔗 Automatically set the `$schema` property
 
-You can immediately open `config.json` in any schema-aware editor (VS Code recommended).
+You can immediately open `config.json` in any schema-aware editor
+(**VS Code recommended**).
 
 ---
 
-## 4. Configuration File Overview
+## 4. Configuration File Overview 🗂️
 
-A full config file looks like this (simplified):
+A simplified configuration file looks like this:
 
 ```json
 {
@@ -116,7 +119,7 @@ A full config file looks like this (simplified):
 
 ---
 
-## 5. Profiles
+## 5. Profiles 🎛️
 
 The `profile` field controls **what categories of output** are generated.
 
@@ -134,8 +137,8 @@ The `profile` field controls **what categories of output** are generated.
 
 This allows workflows like:
 
-* Updating bindings without touching native code
-* Regenerating build files only
+* 🔁 Updating bindings without touching native code
+* 🏗️ Regenerating build files only
 
 ---
 
@@ -165,18 +168,24 @@ Controls GameMaker binding generation.
 
 > [!NOTE]
 >
-> GML bindings are typically required for any GameMaker extension. The `emitRuntime` option is responsible to emit the runtime support functions required by generated code (also known as the official GMExtensioCore).
+> GML bindings are typically required for any GameMaker extension.
+> `emitRuntime` emits the runtime support functions required by generated code
+> (also known as the official **GMExtensionCore**).
 
 > [!IMPORTANT]
 >
-> Due to the nature of the GameMaker asset system, the tool won't create or attempt to register new assets into your project. Is up to the final user to make sure the `outputFile` is a relative path to the `.gml` file **that already exists** within your project (or its contents need to be manually copied into the IDE). Regarding `declarationsFile` this is a text (.yy) file that needs to be manually appended to your extensions `.yy` file inside the functions array.
+> extgen **does not create or register assets** inside the GameMaker IDE.
+>
+> * `outputFile` must point to an **existing `.gml` asset**
+> * `declarationsFile` is a `.yy` snippet that must be **manually appended**
+>   to your extension’s `.yy` file under the `functions` array
 
 ---
 
-## 7. Targets (Platforms)
+## 7. Targets (Platforms) 🌍
 
 All native output is **target-driven**.
-Each target enables platform-specific emitters and build presets.
+Each enabled target activates platform-specific emitters and build presets.
 
 ### Common target fields
 
@@ -192,14 +201,17 @@ Each target enables platform-specific emitters and build presets.
 #### Windows / macOS / Linux
 
 ```json
-"windows": { "enabled": true, "outputFolder": "../" }
+"windows": {
+  "enabled": true,
+  "outputFolder": "../"
+}
 ```
 
 These targets:
 
-* Require C++
-* Emit shared libraries
-* Generate CMake presets automatically
+* 🧠 Require C++
+* 📦 Emit shared libraries
+* 🛠️ Generate CMake presets automatically
 
 ---
 
@@ -215,16 +227,17 @@ These targets:
 
 #### Modes
 
-| Mode     | Description    |
-| -------- | -------------- |
-| `java`   | Java bridge    |
-| `kotlin` | Kotlin bridge  |
-| `jni`    | Pure JNI (C++) |
+| Mode     | Description                    |
+| -------- | ------------------------------ |
+| `java`   | Java bridge (source only)      |
+| `kotlin` | Kotlin bridge (source only)    |
+| `jni`    | Pure JNI (C++ native bindings) |
 
 > [!NOTE]
 >
-> * `jni` mode requires C++ bindings (useful for wrapping third party c++ shared libraries)
-> * `java` and `kotlin` are pure source code generation and won't result in a buildable preset
+> * `jni` mode **requires C++ bindings**
+> * `java` and `kotlin` modes generate source only
+>   (no native build presets)
 
 ---
 
@@ -242,19 +255,19 @@ These targets:
 
 #### Modes
 
-| Mode     | Description                 |
-| -------- | --------------------------- |
-| `objc`   | Objective-C bridge          |
-| `swift`  | Swift bridge                |
-| `native` | Obj-C wrapper over C++ core |
+| Mode     | Description                        |
+| -------- | ---------------------------------- |
+| `objc`   | Objective-C bridge                 |
+| `swift`  | Swift bridge                       |
+| `native` | Obj-C wrapper over C++ native core |
 
 > [!NOTE]
 >
-> * `native` mode requires C++ bindings
+> `native` mode **requires C++ bindings**.
 
 ---
 
-### Consoles
+### Consoles 🎮
 
 Supported consoles:
 
@@ -284,15 +297,15 @@ Example:
 
 > [!IMPORTANT]
 >
-> * `userProps` is required (it lives within your SDK folder)
-> * extgen **does not ship SDK files**
-> * You must provide your own `.props`
+> * `userProps` is **required**
+> * extgen **does not ship any SDK files**
+> * You must provide your own `.props` from the Nintendo SDK
 
 ---
 
-## 8. Build System Configuration (`build`)
+## 8. Build System Configuration (`build`) 🏗️
 
-Controls CMake emission.
+Controls CMake generation.
 
 ```json
 "build": {
@@ -309,18 +322,18 @@ Controls CMake emission.
 
 ### Options
 
-| Field            | Description                   |
-| ---------------- | ----------------------------- |
-| `emitCmake`      | Generate CMakeLists.txt       |
-| `cppStandard`    | C++ standard (e.g. 17, 20)    |
-| `cppExtensions`  | Allow compiler extensions     |
-| `strictWarnings` | Enable strict warnings        |
-| `useThirdParty`  | Include third_party directory |
-| `emitPresets`    | Generate CMakePresets.json    |
+| Field            | Description                     |
+| ---------------- | ------------------------------- |
+| `emitCmake`      | Generate `CMakeLists.txt`       |
+| `cppStandard`    | C++ standard (e.g. 17, 20)      |
+| `cppExtensions`  | Allow compiler extensions       |
+| `strictWarnings` | Enable strict compiler warnings |
+| `useThirdParty`  | Include `third_party` directory |
+| `emitPresets`    | Generate `CMakePresets.json`    |
 
 ---
 
-## 9. Extras
+## 9. Extras 📚
 
 ### Documentation
 
@@ -335,23 +348,23 @@ Controls CMake emission.
 }
 ```
 
-Generates a partial JSDoc-ish documentation that can be used by internal tools to create a final documentation
+Generates intermediate documentation data that can be consumed by other tools to produce final user-facing documentation.
 
 ---
 
-## 10. Path Resolution Rules
+## 10. Path Resolution Rules 📁
 
 All paths:
 
-* Can be relative or absolute
-* The `root` path is resolve **relative to the config file**
-* All other paths are resolved **relative to the root property**
+* May be **relative or absolute**
+* `root` is resolved **relative to the config file**
+* All other paths are resolved **relative to `root`**
 * Support environment variables
 * Support `~` on Unix systems
 
 ---
 
-## 11. Common Workflows
+## 11. Common Workflows 🔄
 
 ### Full extension generation
 
@@ -373,7 +386,7 @@ extgen --config config.json
 
 ---
 
-## 12. Minimal Example
+## 12. Minimal Example ✨
 
 ```json
 {
@@ -391,9 +404,9 @@ extgen --config config.json
 
 ---
 
-## Final Notes
+## Final Notes 🧠
 
 * extgen is **target-driven**, not language-driven
-* C++ is emitted automatically when required
-* The schema is the **source of truth**
-* If the schema validates, extgen will run
+* C++ is emitted automatically **only when required**
+* The JSON Schema is the **source of truth**
+* If the schema validates, extgen will run ✅
