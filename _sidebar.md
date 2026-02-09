@@ -7,4 +7,4 @@
 ### Developers
 
  * [Building](dev_build_docs)
- * [Developer Docs](dev_docs)
+ * [Technical Docs](dev_tech_docs)
