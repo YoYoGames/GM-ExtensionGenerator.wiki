@@ -1,4 +1,4 @@
-# Building extgen 🛠️
+# extgen - Building extgen 🛠️
 
 extgen is a **C#/.NET** console tool. To build it you only need **.NET 9 SDK**.
 
