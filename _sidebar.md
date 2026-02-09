@@ -6,5 +6,5 @@
 
 ### Developers
 
- * [Building](build_docs)
- * [Developer Docs](developer_docs)
+ * [Building](dev_build_docs)
+ * [Developer Docs](dev_docs)
