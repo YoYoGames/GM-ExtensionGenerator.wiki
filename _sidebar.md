@@ -2,7 +2,7 @@
 
 ### Users
 
- * [User Docs](user_docs)
+ * [Manual](user_manual)
 
 ### Developers
 
