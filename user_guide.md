@@ -92,7 +92,7 @@ A full config file looks like this (simplified):
 {
   "$schema": "./extgen.schema.json",
   "input": "./api.gmidl",
-  "root": "./generated",
+  "root": "./",
   "profile": "Full",
   "gml": { ... },
   "targets": { ... },
@@ -367,7 +367,7 @@ extgen --config config.json
 ```json
 {
   "input": "./api.gmidl",
-  "root": "./out",
+  "root": "./",
   "profile": "Full",
   "gml": { "enabled": true },
   "targets": {
