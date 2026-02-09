@@ -1,6 +1,10 @@
 ### [extgen](home)
 
-### Documentation
+### Users
 
  * [User Docs](user_docs)
+
+### Developers
+
+ * [Building](build_docs)
  * [Developer Docs](developer_docs)
