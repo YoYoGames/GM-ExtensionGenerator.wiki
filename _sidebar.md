@@ -1,4 +1,5 @@
 ### [extgen](home)
-### Guides
+### Documentation
 
- * [User Guide](user_guide)
+ * [User Docs](user_documentation)
+ * [Developer Docs](developer_docs)
