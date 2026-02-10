@@ -1,5 +1,5 @@
 
-# extgen - Architecture & Developer Documentation 🧠⚙️
+# extgen - Architecture & Developer Documentation
 
 This document explains the internal architecture of **extgen**, a schema-driven, multi-platform code generation tool for GameMaker extensions.
 
@@ -16,17 +16,16 @@ It is intended for:
 1. [High-Level Architecture](#high-level-architecture)
 2. [Execution Flow](#execution-flow)
 3. [Core Domains](#core-domains)
-   * App Layer
-   * Configuration & Schema
-   * Planning & Validation
-   * Emitters
-   * Build System (CMake)
+   * [App Layer](#1-app-layer-extgenapp)
+   * [Configuration & Schema](#2-configuration--schema-extgenmodelsconfig)
+   * [Planning & Validation](#3-planning--validation-emitterplan)
+   * [Emitters](#4-emitters-extgenemitters)
 4. [Emitter Architecture](#emitter-architecture)
 5. [Target-Driven Design](#target-driven-design)
 6. [Configuration → Settings Mapping](#configuration--settings-mapping)
 7. [Schema Generation & Patching](#schema-generation--patching)
-8. [Adding a New Target](#adding-a-new-target)
-9. [Adding a New Emitter](#adding-a-new-emitter)
+8. [Adding a New Target](#-adding-a-new-target)
+9. [Adding a New Emitter](#-adding-a-new-emitter)
 10. [Design Principles](#design-principles)
 
 ---
@@ -322,7 +321,7 @@ This enables:
 
 ---
 
-## Adding a New Target 🚀
+## 🚀 Adding a New Target
 
 Example: Adding `VisionOS`
 
@@ -338,7 +337,7 @@ No existing emitter needs to change unless it supports the new target.
 
 ---
 
-## Adding a New Emitter 🧩
+## 🧩 Adding a New Emitter
 
 Example: Adding `Rust` bindings
 
