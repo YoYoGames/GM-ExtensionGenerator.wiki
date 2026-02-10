@@ -4,7 +4,7 @@ extgen is a **C#/.NET** console tool. To build it you only need **.NET 9 SDK**.
 
 ---
 
-## Requirements ✅
+## ✅ Requirements
 
 * **.NET SDK 9.x**
 
@@ -16,7 +16,7 @@ extgen is a **C#/.NET** console tool. To build it you only need **.NET 9 SDK**.
 
 ---
 
-## Build (Release) 🚀
+## 🚀 Build (Release)
 
 From the repository root (or the folder containing the `.sln` / `.csproj`):
 
@@ -27,7 +27,7 @@ dotnet build -c Release
 
 ---
 
-## Run locally ▶️
+## ▶️ Run locally
 
 ```bash
 dotnet run -c Release -- --help
@@ -41,7 +41,7 @@ dotnet run -c Release -- --config ./config.json
 
 ---
 
-## Publish (self-contained binaries) 📦
+## 📦 Publish (self-contained binaries)
 
 Publishing creates a distributable output folder under `./publish`.
 
@@ -73,7 +73,7 @@ dotnet publish -c Release -r linux-x64 --self-contained true -o ./publish/linux-
 
 ---
 
-## Quick sanity check ✅
+## ✅ Quick sanity check
 
 After build/publish, run:
 
@@ -92,7 +92,7 @@ You should see `config.json` + `extgen.schema.json` generated in the folder.
 ---
 
 
-## Building with Visual Studio 🧩
+## 🧩 Building with Visual Studio
 
 extgen can be built directly from **Visual Studio** on Windows.
 
@@ -132,7 +132,7 @@ You can also run the tool directly from Visual Studio:
 
 ---
 
-## Building with Visual Studio Code 🧠
+## 🧩 Building with Visual Studio Code
 
 Visual Studio Code is fully supported and works great cross-platform.
 
@@ -162,7 +162,7 @@ To run:
 dotnet run -- --help
 ```
 
-### Debugging in VS Code 🐞
+### 🐞 Debugging in VS Code
 
 * Open `Program.cs`
 * Set a breakpoint
@@ -177,7 +177,7 @@ You can pass arguments by editing:
 
 ---
 
-## Cross-Platform Notes 🌍
+## 🌍 Cross-Platform Notes
 
 * The same project builds on **Windows**, **macOS**, and **Linux**
 * No platform-specific code is required to build extgen itself
@@ -185,7 +185,7 @@ You can pass arguments by editing:
 
 ---
 
-## Summary ✨
+## ✨ Summary
 
 * ✅ CLI build: `dotnet build`
 * ✅ Visual Studio: open `.sln` and build
