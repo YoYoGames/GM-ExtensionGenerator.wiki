@@ -1,4 +1,4 @@
-# extgen - User Manual 🧩⚙️
+# extgen - User Manual
 
 **extgen** is a **schema-driven code generator** for **GameMaker native extensions**.
 It generates **language bindings**, **platform glue code**, and **CMake build systems** for all supported GameMaker targets from a single IDL input.
@@ -33,11 +33,11 @@ This document explains **how to use extgen**, **how to configure it**, and **wha
 
 extgen takes a **GMIDL schema** (`.gmidl`, `.json`, etc.) and produces:
 
-* 🧠 C++ native bindings
-* 🎮 GML bindings
-* 🔌 Platform glue code (Android, iOS, consoles, etc.)
-* 🏗️ A complete **CMake project**
-* 📚 Optional documentation
+* C++ native bindings
+* GML bindings
+* Platform glue code (Android, iOS, consoles, etc.)
+* A complete **CMake project**
+* Optional documentation
 
 Everything is controlled through a **JSON configuration file** validated by a generated **JSON Schema**.
 
@@ -45,7 +45,7 @@ If the schema validates, extgen will run.
 
 ---
 
-## 2. Installation & Invocation 🚀
+## 🚀 2. Installation & Invocation
 
 ### Basic usage
 
@@ -68,7 +68,7 @@ The config file automatically references the schema for editor validation and au
 
 ---
 
-## 3. Project Initialization (`--init`) 🏁
+## 🏁 3. Project Initialization (`--init`)
 
 When you run:
 
@@ -87,7 +87,7 @@ You can immediately open `config.json` in any schema-aware editor
 
 ---
 
-## 4. Configuration File Overview 🗂️
+## 🗂️ 4. Configuration File Overview
 
 A simplified configuration file looks like this:
 
@@ -119,7 +119,7 @@ A simplified configuration file looks like this:
 
 ---
 
-## 5. Profiles 🎛️
+## 🎛️ 5. Profiles
 
 The `profile` field controls **what categories of output** are generated.
 
@@ -182,7 +182,7 @@ Controls GameMaker binding generation.
 
 ---
 
-## 7. Targets (Platforms) 🌍
+## 🌍 7. Targets (Platforms)
 
 All native output is **target-driven**.
 Each enabled target activates platform-specific emitters and build presets.
@@ -209,9 +209,9 @@ Each enabled target activates platform-specific emitters and build presets.
 
 These targets:
 
-* 🧠 Require C++
-* 📦 Emit shared libraries
-* 🛠️ Generate CMake presets automatically
+* Require C++
+* Emit shared libraries
+* Generate CMake presets automatically
 
 ---
 
@@ -267,7 +267,7 @@ These targets:
 
 ---
 
-### Consoles 🎮
+### 🎮 Consoles
 
 Supported consoles:
 
@@ -303,7 +303,7 @@ Example:
 
 ---
 
-## 8. Build System Configuration (`build`) 🏗️
+## 🏗️ 8. Build System Configuration (`build`)
 
 Controls CMake generation.
 
@@ -333,7 +333,7 @@ Controls CMake generation.
 
 ---
 
-## 9. Extras 📚
+## 📚 9. Extras
 
 ### Documentation
 
@@ -352,7 +352,7 @@ Generates intermediate documentation data that can be consumed by other tools to
 
 ---
 
-## 10. Path Resolution Rules 📁
+## 📁 10. Path Resolution Rules
 
 All paths:
 
@@ -364,7 +364,7 @@ All paths:
 
 ---
 
-## 11. Common Workflows 🔄
+## 🔄 11. Common Workflows
 
 ### Full extension generation
 
@@ -386,7 +386,7 @@ extgen --config config.json
 
 ---
 
-## 12. Minimal Example ✨
+## ✨ 12. Minimal Example
 
 ```json
 {
@@ -404,7 +404,7 @@ extgen --config config.json
 
 ---
 
-## Final Notes 🧠
+## 🧠 Final Notes
 
 * extgen is **target-driven**, not language-driven
 * C++ is emitted automatically **only when required**
