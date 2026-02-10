@@ -1,14 +1,14 @@
 
-# extgen 🧬 - GameMaker Extension Code Generator
+# extgen - GameMaker Extension Code Generator
 
 Welcome to **extgen**, a schema-driven code generator for **GameMaker native extensions**.
 
 From a single **GMIDL** input file, extgen can generate:
 
-- 🧩 **GML bindings** (plus optional runtime helpers)
-- 🧠 **Native glue code** for multiple platforms (Android / iOS / tvOS / consoles)
-- 🛠️ A complete **CMake project + presets** to build your extension
-- 📚 Optional **docs output** for downstream tooling
+- **GML bindings** (plus optional runtime helpers)
+- **Native glue code** for multiple platforms (Android / iOS / tvOS / consoles)
+- A complete **CMake project + presets** to build your extension
+- Optional **docs output** for downstream tooling
 
 The goal: **one source of truth** → **repeatable, consistent extension output**.
 
@@ -59,18 +59,18 @@ extgen --config ./my-extension/config.json
 
 ## 🧭 Key Concepts
 
-### Schema-driven configuration ✅
+### ✅ Schema-driven configuration
 
 Your `config.json` is validated via `extgen.schema.json`.
 If the schema validates, extgen should run reliably.
 
-### Target-driven output 🎯
+### 🎯 Target-driven output
 
 extgen is **target-driven**, not “language toggles driven”.
 
 Enabling a target (like Windows or iOS) automatically implies the correct underlying emitters (like C++ where required).
 
-### Profiles 🧪
+### 🧪 Profiles
 
 Use profiles to control what gets emitted:
 
