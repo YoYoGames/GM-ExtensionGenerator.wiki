@@ -1,4 +1,4 @@
-# extgen - User Manual
+# extgen - User CLI Documentation
 
 **extgen** is a **schema-driven code generator** for **GameMaker native extensions**.
 It generates **language bindings**, **platform glue code**, and **CMake build systems** for all supported GameMaker targets from a single IDL input.
