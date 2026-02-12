@@ -4,6 +4,7 @@
 
  * [CLI Docs](user_cli_docs)
  * [GMIDL Introduction](user_gmidl_docs)
+ * [Implementation Workflow](user_impl_workflow)
 
 ### Developers
 
