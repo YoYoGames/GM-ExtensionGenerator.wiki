@@ -2,7 +2,7 @@
 
 ### Users
 
- * [CLI](user_manual)
+ * [CLI](user_cli_docs)
  * [GMIDL Introduction](user_gmidl_docs)
 
 ### Developers
