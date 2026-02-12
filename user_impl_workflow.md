@@ -122,14 +122,14 @@ And an **internal interface** is generated, for example:
 
 This applies to:
 
-✅ Windows
-✅ macOS
-✅ Linux
-✅ Xbox
-✅ PS4 / PS5
-✅ Switch
-✅ Android (JNI mode)
-✅ iOS/tvOS (Native mode)
+- ✅ Windows
+- ✅ macOS
+- ✅ Linux
+- ✅ Xbox
+- ✅ PS4 / PS5
+- ✅ Switch
+- ✅ Android (JNI mode)
+- ✅ iOS/tvOS (Native mode)
 
 ### Where you implement
 
@@ -270,9 +270,9 @@ This produces the final `.xcframework` (and zip if configured).
 
 ## 🧠 Best Practices
 
-✅ Keep **core logic platform-agnostic** (`src/native/`)
-✅ Use platform folders only for wrappers/entry points
-✅ Keep `src/CMakeLists.txt` clean and explicit
-✅ Always maintain the **XCFramework public header list** for Apple targets
-✅ Regenerate often — treat “compile errors after regeneration” as your update checklist
+- ✅ Keep **core logic platform-agnostic** (`src/native/`)
+- ✅ Use platform folders only for wrappers/entry points
+- ✅ Keep `src/CMakeLists.txt` clean and explicit
+- ✅ Always maintain the **XCFramework public header list** for Apple targets
+- ✅ Regenerate often — treat “compile errors after regeneration” as your update checklist
 
