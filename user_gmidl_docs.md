@@ -283,7 +283,15 @@ function get_call() : gmval;
 
 Classes represent structured objects returned to GML.
 
-### Required Format
+They generate:
+
+* 🧠 Native structs (C++, Java, ObjC, Swift, etc.)
+* 🎮 GML constructors
+* 📦 Optional class-bound functions (GML-side methods backed by native functions)
+
+---
+
+## Required Format
 
 ```gmidl
 [global]
@@ -291,20 +299,25 @@ class `[[StructName]]` prototype Object
 {
     [field]
     property property_name : type { get; set; }
+
+    [bind = typed_gml]
+    function method_name(self, arg : type) : return_type;
 }
 ```
 
 ---
 
-### 🔎 Rules for Classes
+# 🔎 Rules for Classes
 
-#### 1️⃣ Must Have `[global]`
+---
+
+## 1️⃣ Must Have `[global]`
 
 Classes must always include the `global` attribute.
 
 ---
 
-#### 2️⃣ Name Must Use Special Syntax
+## 2️⃣ Name Must Use Special Syntax
 
 The name must:
 
@@ -321,7 +334,7 @@ This is required for proper symbol resolution.
 
 ---
 
-#### 3️⃣ Prototype Must Always Be `Object`
+## 3️⃣ Prototype Must Always Be `Object`
 
 ```gmidl
 prototype Object
@@ -331,7 +344,7 @@ This is mandatory.
 
 ---
 
-#### 4️⃣ Properties Must:
+## 4️⃣ Properties Must:
 
 * Use the `property` keyword
 * Be marked with `[field]`
@@ -346,15 +359,146 @@ property id : gmval { get; set; }
 
 ---
 
-#### ⚠ Important Notes
+# 🧩 Class Functions (Method-Like Functions)
 
-* Only properties marked `[field]` are generated.
-* `{ get; set; }` is required by the spec.
-* extgen does **not support custom getters/setters**.
-* Classes are:
+Classes may declare functions inside their body.
 
-  * 🧠 Native structs in C++
-  * 🎮 Constructors in GML
+These are **structural GML methods**, not native struct methods.
+
+Example:
+
+```gmidl
+[global]
+class `[[BenchmarkSuite]]` prototype Object
+{
+    [bind = typed_gml]
+    function add(self, fun : func) : unit;
+
+    [bind = typed_gml]
+    function remove(self, fun : func) : unit;
+
+    [bind = typed_gml]
+    function run_all(self) : unit;
+
+    [bind = typed_gml]
+    function report_print(self) : unit;
+
+    [bind = typed_gml]
+    function report_as_json(self) : unit;
+}
+```
+
+---
+
+## 🧠 What Gets Generated
+
+### 🎮 On the GML Side
+
+The generated constructor for `BenchmarkSuite` will include these functions as struct members.
+
+That means:
+
+```gml
+var suite = new BenchmarkSuite();
+suite.add(my_func);
+suite.run_all();
+```
+
+You do **not** manually pass `self` in GML.
+
+The wrapper automatically injects the struct instance as the first argument.
+
+---
+
+### 🧩 On the Native Side
+
+Native code does **not** generate member methods inside the struct.
+
+Instead, extgen generates **namespaced free functions** with the following pattern:
+
+```
+<ClassName>__<function_name>(const ClassName& self, ...)
+```
+
+Example:
+
+```cpp
+void BenchmarkSuite__add(const BenchmarkSuite& self, GMFunction fun);
+```
+
+Important details:
+
+* The function name is prefixed with the class name.
+* `self` is automatically typed as the container class.
+* You do **not** need to declare a type for `self` in GMIDL.
+* `self` is always resolved to the enclosing class type.
+
+---
+
+## 🔄 How Binding Works
+
+1. GML calls:
+
+   ```gml
+   suite.add(my_func);
+   ```
+
+2. The generated wrapper:
+
+   * Injects `suite` as `self`
+   * Marshals other parameters
+   * Calls the native function:
+
+   ```cpp
+   BenchmarkSuite__add(self, fun);
+   ```
+
+This keeps the class clean and lightweight.
+
+---
+
+# 💡 Design Philosophy
+
+Class functions are:
+
+* Structurally attached to GML structs
+* Implemented as free functions natively
+* Function-oriented rather than object-oriented at the native level
+
+This provides:
+
+* Lightweight marshalling
+* Cleaner ABI surface
+* Lower wire overhead
+* Better performance for handle-based designs
+
+A common pattern is to store only a small native handle inside the struct:
+
+```gmidl
+[field]
+property handle : uint64 { get; set; }
+```
+
+Then implement all behavior via class functions that operate on that handle.
+
+This keeps:
+
+* The struct small
+* Native memory ownership controlled
+* The GML interface clean and expressive
+
+---
+
+# ⚠ Important Notes
+
+* Class functions must still use normal GMIDL function syntax.
+* The first parameter must be named `self`.
+* You do not need to specify a type for `self`.
+* `self` will always be resolved as the containing class type.
+* Native structs do not receive member methods.
+* Only properties marked `[field]` are generated as struct fields.
+* `{ get; set; }` is required for properties.
+* extgen does not support custom getters/setters.
 
 ---
 
