@@ -279,6 +279,8 @@ function get_call() : gmval;
 
 ---
 
+
+
 ## 🏗 8. Classes (Structs)
 
 Classes represent structured objects returned to GML.
