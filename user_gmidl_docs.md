@@ -74,6 +74,8 @@ You define:
 
 Anything inside brackets `[...]` is called an **attribute**.
 
+Attributes modify how extgen generates bindings, wrappers, metadata, and editor behavior.
+
 Example:
 
 ```gmidl
@@ -81,18 +83,161 @@ Example:
 function my_function() : unit;
 ```
 
+---
+
+### 🔎 What Are Attributes?
+
 Attributes can be:
 
-* ✅ Flags → `global`
-* 🔧 Key/value → `bind = typed_gml`
-* 🧠 Type modifiers → `type_hint = \`...``
+* ✅ **Flags** → `global`
+* 🔧 **Key/value pairs** → `bind = typed_gml`
+* 🧠 **Type modifiers** → `type_hint = \`uint64``
 
-Most commonly used attributes:
+They can be applied to:
 
-* `global`
-* `bind = typed_gml`
-* `field`
-* `type_hint`
+* Functions
+* Classes
+* Properties (`[field]`)
+* Class functions
+* Structs
+
+---
+
+### 📌 Commonly Used Attributes
+
+#### `global`
+
+Marks a function or class as globally accessible in GML.
+
+```gmidl
+[global]
+function do_something() : unit;
+```
+
+> [!IMPORTANT]
+>
+> GameMaker functions are globally accessible by default.
+>
+> Currently, extgen does not enforce namespace scoping differences for `global`.
+> 
+> However, this attribute exists for forward compatibility.
+> When targeting environments that support namespaces (such as GMRT-only builds in the future), `global` will affect symbol visibility.
+
+**Best practice:** Always explicitly declare `global` when required by the spec.
+
+---
+
+#### `bind = typed_gml`
+
+Controls how a function binds to GML.
+
+```gmidl
+[bind = typed_gml]
+function add(self, value : int) : unit;
+```
+
+`typed_gml` enables strict typed wrapper generation.
+
+---
+
+#### `field`
+
+Marks a property as a generated struct field.
+
+```gmidl
+[field]
+property id : int { get; set; }
+```
+
+Only properties marked `[field]` are generated.
+
+---
+
+#### `type_hint`
+
+Overrides or clarifies native typing.
+
+```gmidl
+[field, type_hint = `uint64`]
+property handle : gmval { get; set; }
+```
+
+Used when marshaling needs explicit type control.
+
+---
+
+### 🧩 Additional Attributes
+
+---
+
+#### `hidden`
+
+Removes the symbol from GML auto-complete (IntelliSense).
+
+Can be applied to:
+
+* Functions
+* Properties (`[field]`)
+* Classes
+
+Example:
+
+```gmidl
+[hidden]
+function __internal_helper() : unit;
+```
+
+Use this for:
+
+* Internal APIs
+* Low-level utilities
+* Implementation details that should not be used directly
+
+This affects editor experience only — it does not change binding behavior.
+
+---
+
+#### `start_fn`
+
+Marks a function to be called automatically when the game starts.
+
+```gmidl
+[start_fn]
+function initialize() : unit;
+```
+
+Rules:
+
+* Only one `start_fn` is allowed per compilation module.
+* Cannot be used inside a class.
+* Must be a top-level function.
+
+---
+
+#### `finish_fn`
+
+Marks a function to be called automatically when the game finishes.
+
+```gmidl
+[finish_fn]
+function shutdown() : unit;
+```
+
+Rules:
+
+* Only one `finish_fn` is allowed per compilation module.
+* Cannot be used inside a class.
+* Must be a top-level function.
+
+---
+
+### ⚠ Attribute Constraints
+
+* `start_fn` and `finish_fn` cannot be applied to class methods.
+* A module cannot declare more than one of each.
+* `field` only applies to properties.
+* `hidden` only affects editor visibility.
+* `global` exists for future namespace-aware targets.
 
 ---
 
