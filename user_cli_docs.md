@@ -10,11 +10,11 @@ This document explains **how to use extgen**, **how to configure it**, and **wha
 ## Table of Contents
 
 1. [Overview](#1-overview)
-2. [Installation & Invocation](#2-installation--invocation)
-3. [Project Initialization](#3-project-initialization---init)
-4. [Configuration File Overview](#4-configuration-file-overview)
-5. [Profiles](#5-profiles)
-6. [GML Generation](#6-gml-generation-gml)
+2. [Installation & Invocation](#-2-installation--invocation)
+3. [Project Initialization](#-3-project-initialization---init)
+4. [Configuration File Overview](#%EF%B8%8F-4-configuration-file-overview)
+5. [Profiles](#%EF%B8%8F-5-profiles)
+6. [GameMaker Generation](#6-gamemaker-generation-gamemaker)
 7. [Targets (Platforms)](#7-targets-platforms)
 
    * [Desktop](#desktop-targets)
@@ -97,7 +97,7 @@ A simplified configuration file looks like this:
   "input": "./api.gmidl",
   "root": "./",
   "profile": "Full",
-  "gml": { ... },
+  "gamemaker": { ... },
   "targets": { ... },
   "build": { ... },
   "extras": { ... }
@@ -106,16 +106,16 @@ A simplified configuration file looks like this:
 
 ### Top-level fields
 
-| Field     | Description                            |
-| --------- | -------------------------------------- |
-| `$schema` | Path to the JSON schema (auto-managed) |
-| `input`   | Path to the GMIDL input file           |
-| `root`    | Root output directory                  |
-| `profile` | Controls what extgen emits             |
-| `gml`     | GML binding configuration              |
-| `targets` | Platform targets                       |
-| `build`   | CMake & build settings                 |
-| `extras`  | Optional generators (docs, etc.)       |
+| Field       | Description                            |
+| ----------- | -------------------------------------- |
+| `$schema`   | Path to the JSON schema (auto-managed) |
+| `input`     | Path to the GMIDL input file           |
+| `root`      | Root output directory                  |
+| `profile`   | Controls what extgen emits             |
+| `gamemaker` | GameMaker artifacts configuration      |
+| `targets`   | Platform targets                       |
+| `build`     | CMake & build settings                 |
+| `extras`    | Optional generators (docs, etc.)       |
 
 ---
 
@@ -142,43 +142,111 @@ This allows workflows like:
 
 ---
 
-## 6. GML Generation (`gml`)
+## 6. GameMaker Generation (`gamemaker`)
 
-Controls GameMaker binding generation.
+Controls all GameMaker-related outputs. This is split into **four independent generators**:
+
+* **`wrappers`** → generated GML API wrappers (what your game calls)
+* **`runtime`** → runtime support (GMExtensionCore support code)
+* **`yy`** → `.yy` generation or patching (function declarations + extension metadata integration)
+* **`injectors`** → optional integration helpers (project/asset injection outputs)
+
+Example:
 
 ```json
-"gml": {
-  "enabled": true,
-  "emitRuntime": true,
-  "outputFile": "extension.gml",
-  "declarationsFile": "extension_decl.gml",
-  "runtimeFilename": "ext_runtime"
+"gamemaker": {
+  "wrappers": {
+    "enabled": true,
+    "outputFile": "extension.gml"
+  },
+  "runtime": {
+    "enabled": true,
+    "outputFile": "ext_runtime.gml"
+  },
+  "yy": {
+    "enabled": true,
+    "outputFile": "./declarations.yy",
+    "mode": "patch",
+    "extensionName": "OperaAds",
+    "extensionFileName": "OperaAds.yy",
+    "patchFrameworks": true
+  },
+  "injectors": {
+    "enabled": false,
+    "outputFolder": "./injectors"
+  }
 }
 ```
 
-### Options
+---
 
-| Field              | Description                  |
-| ------------------ | ---------------------------- |
-| `enabled`          | Enable GML generation        |
-| `emitRuntime`      | Emit the GML runtime support |
-| `outputFile`       | Generated GML API file       |
-| `declarationsFile` | Declaration-only GML file    |
-| `runtimeFilename`  | Runtime script base name     |
+### `wrappers`
 
-> [!NOTE]
->
-> GML bindings are typically required for any GameMaker extension.
-> `emitRuntime` emits the runtime support functions required by generated code
-> (also known as the official **GMExtensionCore**).
+Generated GML wrapper API (the functions your GML code calls).
+
+| Field        | Description               |
+| ------------ | ------------------------- |
+| `enabled`    | Enable wrapper generation |
+| `outputFile` | Output `.gml` file path   |
 
 > [!IMPORTANT]
->
-> extgen **does not create or register assets** inside the GameMaker IDE.
->
-> * `outputFile` must point to an **existing `.gml` asset**
-> * `declarationsFile` is a `.yy` snippet that must be **manually appended**
->   to your extension’s `.yy` file under the `functions` array
+> extgen does **not** create GameMaker IDE assets.
+> `wrappers.outputFile` should point to an **existing `.gml` script asset** in your extension (or a path you manage as part of your build/export flow).
+
+---
+
+### `runtime`
+
+Emits the runtime support code required by generated wrappers (GMExtensionCore support functions).
+
+| Field        | Description             |
+| ------------ | ----------------------- |
+| `enabled`    | Enable runtime emission |
+| `outputFile` | Output `.gml` file path |
+
+> [!NOTE]
+> This is the support layer used by the generated bindings (often referred to as the official **GMExtensionCore**).
+
+---
+
+### `yy`
+
+Controls generation/patching of `.yy` content related to your extension’s function declarations and metadata.
+
+| Field               | Description                                                                  |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `enabled`           | Enable `.yy` generation/patching                                             |
+| `outputFile`        | Output path for the generated `.yy` (or patch output)                        |
+| `mode` *(required)* | `"plain"` or `"patch"`                                                       |
+| `extensionName`     | Optional extension display name (used by patch mode)                         |
+| `extensionFileName` | Optional extension `.yy` filename (used by patch mode)                       |
+| `patchFrameworks`   | When patching, also patch iOS/tvOS frameworks/link settings where applicable |
+
+#### `yy.mode`
+
+* **`plain`**
+  Produces a standalone `.yy` snippet/output which you can append/merge manually.
+
+* **`patch`**
+  Produces an updated extension `.yy` by patching the target file (recommended for automation).
+
+> [!IMPORTANT]
+> If you use `patch` mode, you should treat the extension `.yy` as **build-managed** output.
+> This keeps function declarations in sync with GMIDL without manual edits.
+
+---
+
+### `injectors`
+
+Optional output for integration helpers.
+
+| Field          | Description                            |
+| -------------- | -------------------------------------- |
+| `enabled`      | Enable injector output generation      |
+| `outputFolder` | Folder to write injector scripts/files |
+
+> [!IMPORTANT]
+> This should be enabled if your extension needs to target GMRT.
 
 ---
 
