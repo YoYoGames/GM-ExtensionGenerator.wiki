@@ -15,17 +15,17 @@ This document explains **how to use extgen**, **how to configure it**, and **wha
 4. [Configuration File Overview](#%EF%B8%8F-4-configuration-file-overview)
 5. [Profiles](#%EF%B8%8F-5-profiles)
 6. [GameMaker Generation](#6-gamemaker-generation-gamemaker)
-7. [Targets (Platforms)](#7-targets-platforms)
+7. [Targets (Platforms)](#-7-targets-platforms)
 
    * [Desktop](#desktop-targets)
    * [Android](#android)
    * [Apple Mobile (iOS / tvOS)](#apple-mobile-ios--tvos)
-   * [Consoles](#consoles)
-8. [Build System Configuration](#8-build-system-configuration-build)
-9. [Extras (Documentation)](#9-extras)
-10. [Path Resolution Rules](#10-path-resolution-rules)
-11. [Common Workflows](#11-common-workflows)
-12. [Minimal Examples](#12-minimal-examples)
+   * [Consoles](#-consoles)
+8. [Build System Configuration](#%EF%B8%8F-8-build-system-configuration-build)
+9. [Extras (Documentation)](#-9-extras)
+10. [Path Resolution Rules](#-10-path-resolution-rules)
+11. [Common Workflows](#-11-common-workflows)
+12. [Minimal Examples](#-12-minimal-examples)
 
 ---
 
