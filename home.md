@@ -48,13 +48,14 @@ extgen --config ./my-extension/config.json
 
 ### ✅ Getting Started
 
-* **User Manual** — how to run extgen, configure targets, and understand all schema options
-* **Build extgen** — build the tool from CLI, Visual Studio, or VS Code
+* **User Manual** - how to run extgen, configure targets, and understand all schema options
+* **GMIDL Introduction** - how to start declaring your extension functions
+* **Implementation Workflow** - recommended / suggested workflows for the various targets
 
 ### 🧰 Development
 
-* **Architecture / Developer Docs** — project structure, emitters, pipeline, where to contribute
-
+* **Architecture / Developer Docs** - project structure, emitters, pipeline, where to contribute
+* **Build extgen** - build the tool from CLI, Visual Studio, or VS Code
 ---
 
 ## 🧭 Key Concepts
