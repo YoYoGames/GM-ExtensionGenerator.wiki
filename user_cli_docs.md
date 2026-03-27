@@ -358,16 +358,16 @@ Example:
 ```json
 "switch": {
   "enabled": true,
-  "userProps": "path/to/user.props",
+  "vcTargetsPath": "path/to/MSBuild/folder",
   "outputFolder": "../"
 }
 ```
 
 > [!IMPORTANT]
 >
-> * `userProps` is **required**
+> * `vcTargetsPath` is **required**
 > * extgen **does not ship any SDK files**
-> * You must provide your own `.props` from the Nintendo SDK
+> * You must provide your own path from the Nintendo SDK
 
 ---
 
