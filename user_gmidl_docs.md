@@ -133,7 +133,7 @@ Controls how a function binds to GML.
 
 ```gmidl
 [bind = typed_gml]
-function add(self, value : int) : unit;
+function add(self, value : int32) : unit;
 ```
 
 `typed_gml` enables strict typed wrapper generation.
@@ -146,7 +146,7 @@ Marks a property as a generated struct field.
 
 ```gmidl
 [field]
-property id : int { get; set; }
+property id : int32 { get; set; }
 ```
 
 Only properties marked `[field]` are generated.
