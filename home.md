@@ -9,6 +9,7 @@ From a single **GMIDL** input file, extgen can generate:
 - **Native glue code** for multiple platforms (Android / iOS / tvOS / consoles)
 - A complete **CMake project + presets** to build your extension
 - Optional **docs output** for downstream tooling
+- **NDA-compliant console configurations** (user-specific SDK paths, gitignored)
 
 The goal: **one source of truth** → **repeatable, consistent extension output**.
 

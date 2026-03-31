@@ -353,21 +353,78 @@ Example:
 }
 ```
 
-#### Nintendo Switch special case
+#### Nintendo Switch Configuration
+
+Nintendo Switch builds require additional configuration due to NDA compliance requirements.
 
 ```json
 "switch": {
   "enabled": true,
-  "vcTargetsPath": "path/to/MSBuild/folder",
   "outputFolder": "../"
 }
 ```
 
-> [!IMPORTANT]
->
-> * `vcTargetsPath` is **required**
-> * extgen **does not ship any SDK files**
-> * You must provide your own path from the Nintendo SDK
+**Important:** Nintendo Switch support uses a **user-specific configuration pattern** to avoid exposing Nintendo SDK paths in version control.
+
+##### Setup Requirements
+
+1. **Environment Variable**
+   
+   Set `NINTENDO_SDK_ROOT` to your Nintendo SDK installation path.
+
+2. **CMakeUserPresets.json**
+   
+   After extgen generates the project, you must create a `CMakeUserPresets.json` file (gitignored) to configure SDK-specific paths.
+   
+   extgen generates a template at `templates/CMakeUserPresets.json.template` with the required structure:
+
+   ```json
+   {
+     "version": 6,
+     "configurePresets": [
+       {
+         "name": "switch-paths",
+         "hidden": true,
+         "cacheVariables": {
+           "CMAKE_C_COMPILER": {
+             "type": "FILEPATH",
+             "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
+           },
+           "CMAKE_CXX_COMPILER": {
+             "type": "FILEPATH",
+             "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
+           },
+           "NINTENDO_SDK_PROPS_PATH": "Build/VcProjectUtility/ImportNintendoSdk.props"
+         }
+       }
+     ]
+   }
+   ```
+
+3. **Build Commands**
+
+   ```bash
+   # Configure
+   cmake --preset switch-debug
+
+   # Build
+   cmake --build --preset switch-debug
+   ```
+
+##### Output Files
+
+Nintendo Switch builds produce three files that are all copied to the output folder:
+
+* `.nro` - Nintendo Relocatable Object (executable)
+* `.nrr` - Nintendo Relocatable Resource
+* `.nrs` - Debug symbols
+
+##### NDA Compliance
+
+* extgen **does not ship any Nintendo SDK files**
+* All SDK paths are configured via user-specific files (gitignored)
+* The committed CMake project contains **zero** Nintendo SDK paths
+* Users must provide their own Nintendo SDK installation and paths
 
 ---
 
