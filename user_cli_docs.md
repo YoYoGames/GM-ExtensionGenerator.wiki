@@ -1,4 +1,4 @@
-# extgen — User Manual
+# extgen - User Manual
 
 **extgen** is a schema-driven code generator for GameMaker native extensions.
 It generates language bindings, platform glue code, and CMake build systems for all supported GameMaker targets from a single IDL input.
@@ -131,10 +131,10 @@ The `profile` field controls what categories of output are generated.
 
 Controls all GameMaker-related outputs. Split into four independent generators:
 
-- **`wrappers`** — generated GML API wrappers (what your game calls)
-- **`runtime`** — runtime support (GMExtensionCore support code)
-- **`yy`** — `.yy` generation or patching (function declarations + extension metadata)
-- **`injectors`** — optional integration helpers
+- **`wrappers`** - generated GML API wrappers (what your game calls)
+- **`runtime`** - runtime support (GMExtensionCore support code)
+- **`yy`** - `.yy` generation or patching (function declarations + extension metadata)
+- **`injectors`** - optional integration helpers
 
 Example:
 
@@ -167,7 +167,7 @@ Example:
 
 ### `wrappers`
 
-Generated GML wrapper API — the functions your GML code calls.
+Generated GML wrapper API - the functions your GML code calls.
 
 | Field        | Description               |
 | ------------ | ------------------------- |
@@ -208,8 +208,8 @@ Controls generation or patching of `.yy` content for function declarations and e
 
 #### `yy.mode`
 
-- **`plain`** — produces a standalone `.yy` snippet which you can append or merge manually.
-- **`patch`** — patches the target file directly (recommended for automation).
+- **`plain`** - produces a standalone `.yy` snippet which you can append or merge manually.
+- **`patch`** - patches the target file directly (recommended for automation).
 
 > [!IMPORTANT]
 > In `patch` mode, treat the extension `.yy` as build-managed output. This keeps function declarations in sync with GMIDL without manual edits.
@@ -275,7 +275,7 @@ These targets require C++, emit shared libraries, and generate CMake presets aut
 | `jni`    | Pure JNI (C++ native bindings) |
 
 > [!NOTE]
-> `jni` mode requires C++ bindings. `java` and `kotlin` modes generate source only — no native build presets.
+> `jni` mode requires C++ bindings. `java` and `kotlin` modes generate source only - no native build presets.
 
 ---
 
@@ -420,4 +420,4 @@ extgen --config config.json
 
 - extgen is target-driven, not language-driven
 - C++ is emitted automatically only when required by the selected targets
-- The JSON Schema is the source of truth — if the schema validates, extgen will run
+- The JSON Schema is the source of truth - if the schema validates, extgen will run

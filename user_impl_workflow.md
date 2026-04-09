@@ -11,12 +11,12 @@ extgen generates the bridge code and build system. The extension logic itself al
 
 After running extgen, the folder structure is:
 
-- `code_gen/` — generated bridge code (do not hand-edit)
-- `cmake/` — helper scripts (packaging, xcframework, etc.)
-- `src/` — your implementation lives here
-  - `src/CMakeLists.txt` — controls which files build per platform
-  - `src/native/`, `src/ios/`, `src/tvos/`, etc. — platform implementations
-- `third_party/` — optional integration point for SDKs and libraries
+- `code_gen/` - generated bridge code (do not hand-edit)
+- `cmake/` - helper scripts (packaging, xcframework, etc.)
+- `src/` - your implementation lives here
+  - `src/CMakeLists.txt` - controls which files build per platform
+  - `src/native/`, `src/ios/`, `src/tvos/`, etc. - platform implementations
+- `third_party/` - optional integration point for SDKs and libraries
 
 The general workflow:
 
@@ -130,9 +130,9 @@ This applies to: Windows, macOS, Linux, Xbox, PS4/PS5, Nintendo Switch, Android 
 
 In `src/`, typically:
 
-- `src/native/` — shared native implementation
-- `src/windows/`, `src/macos/`, etc. — optional platform splits
-- `src/ios/`, `src/tvos/` — platform wrappers if needed
+- `src/native/` - shared native implementation
+- `src/windows/`, `src/macos/`, etc. - optional platform splits
+- `src/ios/`, `src/tvos/` - platform wrappers if needed
 
 ### Controlling source selection in CMake
 
@@ -212,7 +212,7 @@ This target adds the extension project to the GameMaker Xcode project, creates t
 
 #### 6) Open the GameMaker Xcode Project
 
-Open the `.xcodeproj` or workspace. The extension is already integrated — build for device or simulator, debug on real hardware, and edit extension source directly from the injected reference.
+Open the `.xcodeproj` or workspace. The extension is already integrated - build for device or simulator, debug on real hardware, and edit extension source directly from the injected reference.
 
 The integration adds a project reference, not copied files, so edits made in Xcode edit the real extension source.
 
@@ -240,7 +240,7 @@ Produces `<ExtensionName>.xcframework` and a zipped distribution artifact (if co
 
 ## Nintendo Switch / PlayStation 4 / PlayStation 5
 
-Console target setup — SDK paths, environment variables, presets, and output artifacts — is covered in the dedicated **[Console Setup](console_setup)** page.
+Console target setup - SDK paths, environment variables, presets, and output artifacts - is covered in the dedicated **[Console Setup](console_setup)** page.
 
 ---
 
@@ -264,4 +264,4 @@ Console target setup — SDK paths, environment variables, presets, and output a
 - Maintain the XCFramework public header list for Apple targets whenever you change the `src/ios` or `src/tvos` layout.
 - For console targets (Switch, PS4, PS5): never commit SDK paths. Always use `CMakeUserPresets.json` (gitignored). See [Console Setup](console_setup).
 - Use the provided preprocessor defines (`OS_SWITCH`, `OS_WINDOWS`, etc.) for platform-specific code.
-- Regenerate often. Compile errors after regeneration indicate which functions need updating — treat them as a checklist.
+- Regenerate often. Compile errors after regeneration indicate which functions need updating - treat them as a checklist.

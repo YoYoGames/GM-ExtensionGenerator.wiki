@@ -49,7 +49,7 @@ NINTENDO_SDK_ROOT=D:\Nintendo\NintendoSDK
 
 Setting this as a system environment variable (Control Panel → System → Environment Variables) ensures it is picked up by both the command line and Visual Studio.
 
-### CMakeUserPresets.json — switch-paths
+### CMakeUserPresets.json - switch-paths
 
 ```json
 {
@@ -113,7 +113,7 @@ The SCE ORBIS SDK installer sets `SCE_ORBIS_SDK_DIR` automatically. Verify it is
 SCE_ORBIS_SDK_DIR=C:\Program Files (x86)\SCE\ORBIS SDKs\<version>
 ```
 
-### CMakeUserPresets.json — ps4-paths
+### CMakeUserPresets.json - ps4-paths
 
 ```json
 {
@@ -164,7 +164,7 @@ cmake --build --preset ps4-release
 
 ### C++ exceptions
 
-The ORBIS toolset disables C++ exceptions by default. `throw` statements in the generated bridge code (`GMExtWire.h`) are handled via the `GMWIRE_THROW` macro, which calls `std::abort()` with a log message on platforms where exceptions are off. This applies to both Debug and Release builds — unlike `assert()`, it is not stripped in Release.
+The ORBIS toolset disables C++ exceptions by default. `throw` statements in the generated bridge code (`GMExtWire.h`) are handled via the `GMWIRE_THROW` macro, which calls `std::abort()` with a log message on platforms where exceptions are off. This applies to both Debug and Release builds - unlike `assert()`, it is not stripped in Release.
 
 If your own extension code uses exceptions, wrap it in a `try`/`catch` at the boundary, or avoid exceptions entirely for the PS4 target.
 
@@ -180,7 +180,7 @@ The SCE Prospero SDK installer sets `SCE_PROSPERO_SDK_DIR` automatically. Verify
 SCE_PROSPERO_SDK_DIR=C:\Program Files (x86)\SCE\Prospero SDKs\<version>
 ```
 
-### CMakeUserPresets.json — ps5-paths
+### CMakeUserPresets.json - ps5-paths
 
 ```json
 {
@@ -242,7 +242,7 @@ The Prospero toolset disables C++ exceptions by default. The same `GMWIRE_THROW`
 
 ## How the build system works
 
-The CMake project uses the Visual Studio generator with the platform architecture (`NX64`, `ORBIS`, `Prospero`) set via `CMakePresets.json`. This is what causes Visual Studio to load the correct platform toolset — the SCE and Nintendo MSBuild props that configure compilers, linkers, and system libraries are injected automatically at build time.
+The CMake project uses the Visual Studio generator with the platform architecture (`NX64`, `ORBIS`, `Prospero`) set via `CMakePresets.json`. This is what causes Visual Studio to load the correct platform toolset - the SCE and Nintendo MSBuild props that configure compilers, linkers, and system libraries are injected automatically at build time.
 
 The console preset structure splits across two files:
 

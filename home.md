@@ -1,5 +1,5 @@
 
-# extgen — GameMaker Extension Code Generator
+# extgen - GameMaker Extension Code Generator
 
 extgen is a schema-driven code generator for GameMaker native extensions.
 
@@ -44,15 +44,15 @@ extgen --config ./my-extension/config.json
 
 ### Getting Started
 
-- **[User Manual](user_cli_docs)** — running extgen, configuring targets, all schema options
-- **[GMIDL Introduction](user_gmidl_docs)** — declaring functions, classes, and enums
-- **[Implementation Workflow](user_impl_workflow)** — recommended workflows for each target
-- **[Console Setup](console_setup)** — SDK configuration for Switch, PS4, and PS5
+- **[User Manual](user_cli_docs)** - running extgen, configuring targets, all schema options
+- **[GMIDL Introduction](user_gmidl_docs)** - declaring functions, classes, and enums
+- **[Implementation Workflow](user_impl_workflow)** - recommended workflows for each target
+- **[Console Setup](console_setup)** - SDK configuration for Switch, PS4, and PS5
 
 ### Development
 
-- **[Architecture / Developer Docs](dev_tech_docs)** — project structure, emitters, pipeline, contribution guide
-- **[Building extgen](dev_build_docs)** — building from CLI, Visual Studio, or VS Code
+- **[Architecture / Developer Docs](dev_tech_docs)** - project structure, emitters, pipeline, contribution guide
+- **[Building extgen](dev_build_docs)** - building from CLI, Visual Studio, or VS Code
 
 ---
 
@@ -64,15 +64,15 @@ extgen --config ./my-extension/config.json
 
 ### Target-driven output
 
-extgen is target-driven, not language-toggle driven. Enabling a target (such as Windows or iOS) automatically implies the correct underlying emitters — C++ where required, platform glue where needed.
+extgen is target-driven, not language-toggle driven. Enabling a target (such as Windows or iOS) automatically implies the correct underlying emitters - C++ where required, platform glue where needed.
 
 ### Profiles
 
 Profiles control what categories of output are generated:
 
-- **Full** — bindings + native glue + build system
-- **BindingsOnly** — only bindings (no native/build output)
-- **BuildOnly** — only build system (CMake / presets)
+- **Full** - bindings + native glue + build system
+- **BindingsOnly** - only bindings (no native/build output)
+- **BuildOnly** - only build system (CMake / presets)
 
 ---
 

@@ -63,9 +63,9 @@ function my_function() : unit;
 
 Attributes can be:
 
-- **Flags** — `global`
-- **Key/value pairs** — `bind = typed_gml`
-- **Type modifiers** — `` type_hint = `uint64` ``
+- **Flags** - `global`
+- **Key/value pairs** - `bind = typed_gml`
+- **Type modifiers** - `` type_hint = `uint64` ``
 
 They can be applied to functions, classes, properties (`[field]`), class functions, and structs.
 
@@ -313,7 +313,7 @@ Normal return type:
 function get_count() : int32;
 ```
 
-Custom or advanced return type — the `type_hint` goes in the function attributes:
+Custom or advanced return type - the `type_hint` goes in the function attributes:
 
 ```gmidl
 [global, bind = typed_gml, type_hint = `DiscordCall`]
@@ -348,7 +348,7 @@ class `[[StructName]]` prototype Object
 ### Rules
 
 1. **Must have `[global]`.**
-2. **Name must use special syntax** — inside backticks, wrapped in `[[ ]]`:
+2. **Name must use special syntax** - inside backticks, wrapped in `[[ ]]`:
    ```gmidl
    class `[[User]]`
    ```
@@ -381,7 +381,7 @@ suite.add(my_func);
 suite.run_all();
 ```
 
-`self` is not passed manually in GML — the wrapper injects the struct instance as the first argument.
+`self` is not passed manually in GML - the wrapper injects the struct instance as the first argument.
 
 **On the native side**, extgen generates namespaced free functions:
 
@@ -413,7 +413,7 @@ Store a small native handle in the struct and implement all behavior via class f
 
 - Class functions must use normal GMIDL function syntax.
 - The first parameter must be named `self`.
-- `self` is resolved as the containing class type — no explicit type needed.
+- `self` is resolved as the containing class type - no explicit type needed.
 - Native structs do not receive member methods.
 - Only properties marked `[field]` are generated as struct fields.
 - `{ get; set; }` is required for all properties.
@@ -521,7 +521,7 @@ template<class... Args>
 void call(Args&&... args) const;
 ```
 
-Functions passed from GML are represented as lightweight handles. They are cleaned up automatically when they go out of scope — no manual release needed.
+Functions passed from GML are represented as lightweight handles. They are cleaned up automatically when they go out of scope - no manual release needed.
 
 **Calling back into GameMaker:**
 

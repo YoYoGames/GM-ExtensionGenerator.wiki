@@ -1,5 +1,5 @@
 
-# extgen — Architecture & Developer Documentation
+# extgen - Architecture & Developer Documentation
 
 This document describes the internal architecture of extgen. It is intended for contributors extending the generator, maintainers reviewing or refactoring core systems, and advanced users embedding extgen in larger build pipelines.
 
@@ -42,10 +42,10 @@ Build System Emission (CMake)
 
 Key characteristics:
 
-- **Schema-first** — all configuration is validated and documented via JSON Schema
-- **Target-driven** — platforms determine what code is generated
-- **Stateless emitters** — emitters are pure functions over IR + settings
-- **Explicit planning** — all decisions are resolved before emission begins
+- **Schema-first** - all configuration is validated and documented via JSON Schema
+- **Target-driven** - platforms determine what code is generated
+- **Stateless emitters** - emitters are pure functions over IR + settings
+- **Explicit planning** - all decisions are resolved before emission begins
 
 ---
 
@@ -265,7 +265,7 @@ Emitters do not communicate with each other.
 
 ### No implicit behavior
 
-Everything is explicit — no magic enabling, no inferred side effects.
+Everything is explicit - no magic enabling, no inferred side effects.
 
 ### Target over language
 

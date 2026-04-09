@@ -6,6 +6,7 @@
  * [GMIDL Introduction](user_gmidl_docs)
  * [Implementation Workflow](user_impl_workflow)
  * [Console Setup](console_setup)
+ * [Getting Started: Sample](getting_started_sample)
 
 ### Developers
 

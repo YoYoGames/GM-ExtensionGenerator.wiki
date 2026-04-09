@@ -140,4 +140,4 @@ Set a breakpoint in `Program.cs` and press **F5**. VS Code generates `.vscode/la
 ## Cross-Platform Notes
 
 - The same project builds on Windows, macOS, and Linux.
-- Console SDKs are not required to build extgen itself — only to build the CMake projects that extgen generates.
+- Console SDKs are not required to build extgen itself - only to build the CMake projects that extgen generates.
