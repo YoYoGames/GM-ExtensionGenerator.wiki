@@ -121,7 +121,7 @@ function counter_get() : int32;
 
 `counter_add` uses two advanced GMIDL features:
 - `callback : func` - a GML function reference, passed as `GMFunction` in C++
-- `type_hint = \`CounterResult\`` on the function attribute - tells extgen the return value is a `CounterResult` struct
+- ``type_hint = `CounterResult` `` on the function attribute - tells extgen the return value is a `CounterResult` struct
 
 ---
 
