@@ -64,7 +64,7 @@ Setting this as a system environment variable (Control Panel → System → Envi
       "type": "FILEPATH",
       "value": "$env{NINTENDO_SDK_ROOT}/path/to/bin/clang-cl.exe"
     },
-    "NINTENDO_SDK_PROPS_PATH": "Build/VcProjectUtility/ImportNintendoSdk.props"
+    "NINTENDO_SDK_PROPS_PATH": "relative/path/to/ImportNintendoSdk.props"
   }
 }
 ```
