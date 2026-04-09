@@ -362,156 +362,9 @@ This produces:
 
 ---
 
-# 🎮 Nintendo Switch
+# 🎮 Nintendo Switch / PlayStation 4 / PlayStation 5
 
-Nintendo Switch development with extgen is designed around **NDA compliance** and **user-specific SDK configuration**.
-
-The extension project is structured to:
-
-* Keep all SDK paths out of version control
-* Use MSBuild integration with Nintendo's official props files
-* Support out-of-the-box builds once configured
-* Generate all required Switch output files (.nro, .nrr, .nrs)
-
----
-
-## ✅ Setup Workflow
-
-### 1) Set Environment Variable
-
-Set the `NINTENDO_SDK_ROOT` environment variable to your Nintendo SDK installation:
-
-```bash
-# Windows (PowerShell)
-$env:NINTENDO_SDK_ROOT = "D:\Nintendo\NativeSDK20.5.17\NintendoSDK"
-
-# Windows (System Environment Variables - recommended)
-# Control Panel → System → Advanced → Environment Variables
-```
-
-### 2) Create CMakeUserPresets.json
-
-After running extgen, create `CMakeUserPresets.json` from the template:
-
-```bash
-cp templates/CMakeUserPresets.json.template CMakeUserPresets.json
-```
-
-Edit the file to configure your SDK paths:
-
-```json
-{
-  "version": 6,
-  "configurePresets": [
-    {
-      "name": "switch-paths",
-      "hidden": true,
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": {
-          "type": "FILEPATH",
-          "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
-        },
-        "CMAKE_CXX_COMPILER": {
-          "type": "FILEPATH",
-          "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
-        },
-        "NINTENDO_SDK_PROPS_PATH": "Build/VcProjectUtility/ImportNintendoSdk.props"
-      }
-    }
-  ]
-}
-```
-
-> **Note:** This file is automatically gitignored and contains user-specific paths only.
-
-### 3) Configure and Build
-
-```bash
-# Configure (Debug or Release)
-cmake --preset switch-debug
-
-# Build
-cmake --build --preset switch-debug
-```
-
-Output files are generated in the build directory and automatically copied to the extension output folder:
-
-* `ExtensionName.nro` - Nintendo Relocatable Object (main executable)
-* `ExtensionName.nrr` - Nintendo Relocatable Resource
-* `ExtensionName.nrs` - Debug symbols
-
----
-
-## 🧠 How It Works
-
-### MSBuild Integration
-
-The CMake project uses Visual Studio's MSBuild system with Nintendo SDK integration:
-
-1. **Directory.Build.props** is generated from a template during CMake configure
-2. This props file imports Nintendo SDK configuration from your SDK installation
-3. MSBuild automatically discovers and applies Nintendo's toolchain settings
-4. The compiler (clang-cl) and all build tools are provided by the Nintendo SDK
-
-### NDA Compliance
-
-The committed project contains:
-
-* **Zero** hardcoded Nintendo SDK paths
-* **Zero** Nintendo SDK file structure references
-* Only the **requirement** that users configure their own SDK
-
-The user provides via `CMakeUserPresets.json`:
-
-* Compiler paths (clang-cl.exe location)
-* Props file path (relative to NINTENDO_SDK_ROOT)
-
-### Platform-Specific Code
-
-Use the `OS_SWITCH` define for platform-specific behavior:
-
-```cpp
-#ifdef OS_SWITCH
-  // Nintendo Switch implementation
-#elif defined(OS_WINDOWS)
-  // Windows implementation
-#endif
-```
-
-The generated export macros automatically use the correct syntax:
-
-```cpp
-// In generated code - you don't write this
-#ifdef OS_SWITCH
-#define GMEXPORT extern "C" __attribute__((visibility("default")))
-#elif defined(OS_WINDOWS)
-#define GMEXPORT extern "C" __declspec(dllexport)
-#endif
-```
-
----
-
-## 🔄 Typical Iteration Cycle
-
-1. Edit GMIDL
-2. Run `extgen`
-3. Implement platform behavior in `src/`
-4. Build: `cmake --build --preset switch-debug`
-5. Test the generated `.nro` file on devkit
-
-The three output files (.nro, .nrr, .nrs) are automatically copied to your extension folder for packaging.
-
----
-
-## 📋 Requirements Summary
-
-| Requirement             | Description                                         |
-| ----------------------- | --------------------------------------------------- |
-| Nintendo SDK            | Official Nintendo SDK installed                     |
-| NINTENDO_SDK_ROOT       | Environment variable pointing to SDK root           |
-| CMakeUserPresets.json   | User-specific configuration (gitignored)            |
-| Visual Studio Generator | CMake must use Visual Studio generator (automatic)  |
-| Windows                 | Nintendo Switch builds require Windows + VS tooling |
+Console target setup (SDK paths, environment variables, presets, and output artifacts) is covered in the dedicated **[Console Setup](console_setup)** page.
 
 ---
 
@@ -521,7 +374,8 @@ The three output files (.nro, .nrr, .nrs) are automatically copied to your exten
 | ------------------------- | ---------------------------------------------- | -------------------------- |
 | Android (Java/Kotlin)     | Android output folder (`../AndroidSource/...`) | No native lib              |
 | Desktop + Consoles + JNI  | `src/` via CMakeLists                          | Shared library             |
-| Nintendo Switch           | `src/` + user-configured SDK paths             | .nro + .nrr + .nrs         |
+| Nintendo Switch           | `src/` + user-configured SDK paths             | `.nro` + `.nrr` + `.nrs`   |
+| PS4 / PS5                 | `src/` + user-configured SDK paths             | `_ps4.prx` / `_ps5.prx`    |
 | iOS/tvOS Native mode      | `src/` + XCFramework packaging                 | XCFramework                |
 | iOS/tvOS ObjC/Swift modes | `src/` + Xcode dev workflow                    | XCFramework (final)        |
 
@@ -533,7 +387,7 @@ The three output files (.nro, .nrr, .nrs) are automatically copied to your exten
 - ✅ Use platform folders only for wrappers/entry points
 - ✅ Keep `src/CMakeLists.txt` clean and explicit
 - ✅ Always maintain the **XCFramework public header list** for Apple targets
-- ✅ For Nintendo Switch: never commit SDK paths - always use `CMakeUserPresets.json` (gitignored)
+- ✅ For console targets (Switch, PS4, PS5): never commit SDK paths — always use `CMakeUserPresets.json` (gitignored). See [Console Setup](console_setup).
 - ✅ Use preprocessor defines (`OS_SWITCH`, `OS_WINDOWS`, etc.) for platform-specific code
 - ✅ Regenerate often — treat “compile errors after regeneration” as your update checklist
 
