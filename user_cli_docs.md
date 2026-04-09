@@ -1,51 +1,48 @@
-# extgen - User CLI Documentation
+# extgen — User Manual
 
-**extgen** is a **schema-driven code generator** for **GameMaker native extensions**.
-It generates **language bindings**, **platform glue code**, and **CMake build systems** for all supported GameMaker targets from a single IDL input.
-
-This document explains **how to use extgen**, **how to configure it**, and **what each option does**.
+**extgen** is a schema-driven code generator for GameMaker native extensions.
+It generates language bindings, platform glue code, and CMake build systems for all supported GameMaker targets from a single IDL input.
 
 ---
 
 ## Table of Contents
 
 1. [Overview](#1-overview)
-2. [Installation & Invocation](#-2-installation--invocation)
-3. [Project Initialization](#-3-project-initialization---init)
-4. [Configuration File Overview](#%EF%B8%8F-4-configuration-file-overview)
-5. [Profiles](#%EF%B8%8F-5-profiles)
+2. [Installation & Invocation](#2-installation--invocation)
+3. [Project Initialization](#3-project-initialization---init)
+4. [Configuration File Overview](#4-configuration-file-overview)
+5. [Profiles](#5-profiles)
 6. [GameMaker Generation](#6-gamemaker-generation-gamemaker)
-7. [Targets (Platforms)](#-7-targets-platforms)
-
-   * [Desktop](#desktop-targets)
-   * [Android](#android)
-   * [Apple Mobile (iOS / tvOS)](#apple-mobile-ios--tvos)
-   * [Consoles](#-consoles)
-8. [Build System Configuration](#%EF%B8%8F-8-build-system-configuration-build)
-9. [Extras (Documentation)](#-9-extras)
-10. [Path Resolution Rules](#-10-path-resolution-rules)
-11. [Common Workflows](#-11-common-workflows)
-12. [Minimal Examples](#-12-minimal-examples)
+7. [Targets (Platforms)](#7-targets-platforms)
+   - [Desktop](#desktop-targets)
+   - [Android](#android)
+   - [Apple Mobile (iOS / tvOS)](#apple-mobile-ios--tvos)
+   - [Consoles](#consoles)
+8. [Build System Configuration](#8-build-system-configuration-build)
+9. [Extras (Documentation)](#9-extras)
+10. [Path Resolution Rules](#10-path-resolution-rules)
+11. [Common Workflows](#11-common-workflows)
+12. [Minimal Example](#12-minimal-example)
 
 ---
 
 ## 1. Overview
 
-extgen takes a **GMIDL schema** (`.gmidl`, `.json`, etc.) and produces:
+extgen takes a GMIDL schema (`.gmidl`, `.json`, etc.) and produces:
 
-* C++ native bindings
-* GML bindings
-* Platform glue code (Android, iOS, consoles, etc.)
-* A complete **CMake project**
-* Optional documentation
+- C++ native bindings
+- GML bindings
+- Platform glue code (Android, iOS, consoles, etc.)
+- A complete CMake project
+- Optional documentation
 
-Everything is controlled through a **JSON configuration file** validated by a generated **JSON Schema**.
+Everything is controlled through a JSON configuration file validated by a generated JSON Schema.
 
 If the schema validates, extgen will run.
 
 ---
 
-## 🚀 2. Installation & Invocation
+## 2. Installation & Invocation
 
 ### Basic usage
 
@@ -61,14 +58,14 @@ extgen --init path/to/folder
 
 This creates:
 
-* `config.json`
-* `extgen.schema.json`
+- `config.json`
+- `extgen.schema.json`
 
 The config file automatically references the schema for editor validation and auto-completion.
 
 ---
 
-## 🏁 3. Project Initialization (`--init`)
+## 3. Project Initialization (`--init`)
 
 When you run:
 
@@ -76,20 +73,15 @@ When you run:
 extgen --init ./my-extension
 ```
 
-extgen will:
+extgen generates a JSON Schema describing all supported options, creates a minimal `config.json`, and sets the `$schema` property automatically.
 
-1. 🧾 Generate a **JSON Schema** describing all supported options
-2. 📄 Create a minimal `config.json`
-3. 🔗 Automatically set the `$schema` property
-
-You can immediately open `config.json` in any schema-aware editor
-(**VS Code recommended**).
+The config file can be opened immediately in any schema-aware editor (VS Code recommended).
 
 ---
 
-## 🗂️ 4. Configuration File Overview
+## 4. Configuration File Overview
 
-A simplified configuration file looks like this:
+A simplified configuration file:
 
 ```json
 {
@@ -119,15 +111,13 @@ A simplified configuration file looks like this:
 
 ---
 
-## 🎛️ 5. Profiles
+## 5. Profiles
 
-The `profile` field controls **what categories of output** are generated.
+The `profile` field controls what categories of output are generated.
 
 ```json
 "profile": "Full"
 ```
-
-### Available profiles
 
 | Profile        | Meaning                                    |
 | -------------- | ------------------------------------------ |
@@ -135,21 +125,16 @@ The `profile` field controls **what categories of output** are generated.
 | `BindingsOnly` | Emit GML / language bindings only          |
 | `BuildOnly`    | Emit only CMake & build files              |
 
-This allows workflows like:
-
-* 🔁 Updating bindings without touching native code
-* 🏗️ Regenerating build files only
-
 ---
 
 ## 6. GameMaker Generation (`gamemaker`)
 
-Controls all GameMaker-related outputs. This is split into **four independent generators**:
+Controls all GameMaker-related outputs. Split into four independent generators:
 
-* **`wrappers`** → generated GML API wrappers (what your game calls)
-* **`runtime`** → runtime support (GMExtensionCore support code)
-* **`yy`** → `.yy` generation or patching (function declarations + extension metadata integration)
-* **`injectors`** → optional integration helpers (project/asset injection outputs)
+- **`wrappers`** — generated GML API wrappers (what your game calls)
+- **`runtime`** — runtime support (GMExtensionCore support code)
+- **`yy`** — `.yy` generation or patching (function declarations + extension metadata)
+- **`injectors`** — optional integration helpers
 
 Example:
 
@@ -167,8 +152,8 @@ Example:
     "enabled": true,
     "outputFile": "./declarations.yy",
     "mode": "patch",
-    "extensionName": "OperaAds",
-    "extensionFileName": "OperaAds.yy",
+    "extensionName": "MyExtension",
+    "extensionFileName": "MyExtension.yy",
     "patchFrameworks": true
   },
   "injectors": {
@@ -182,7 +167,7 @@ Example:
 
 ### `wrappers`
 
-Generated GML wrapper API (the functions your GML code calls).
+Generated GML wrapper API — the functions your GML code calls.
 
 | Field        | Description               |
 | ------------ | ------------------------- |
@@ -190,8 +175,7 @@ Generated GML wrapper API (the functions your GML code calls).
 | `outputFile` | Output `.gml` file path   |
 
 > [!IMPORTANT]
-> extgen does **not** create GameMaker IDE assets.
-> `wrappers.outputFile` should point to an **existing `.gml` script asset** in your extension (or a path you manage as part of your build/export flow).
+> extgen does not create GameMaker IDE assets. `wrappers.outputFile` should point to an existing `.gml` script asset in your extension, or a path you manage as part of your build/export flow.
 
 ---
 
@@ -205,18 +189,18 @@ Emits the runtime support code required by generated wrappers (GMExtensionCore s
 | `outputFile` | Output `.gml` file path |
 
 > [!NOTE]
-> This is the support layer used by the generated bindings (often referred to as the official **GMExtensionCore**).
+> This is the support layer used by the generated bindings (the official GMExtensionCore).
 
 ---
 
 ### `yy`
 
-Controls generation/patching of `.yy` content related to your extension’s function declarations and metadata.
+Controls generation or patching of `.yy` content for function declarations and extension metadata.
 
 | Field               | Description                                                                  |
 | ------------------- | ---------------------------------------------------------------------------- |
 | `enabled`           | Enable `.yy` generation/patching                                             |
-| `outputFile`        | Output path for the generated `.yy` (or patch output)                        |
+| `outputFile`        | Output path for the generated `.yy`                                          |
 | `mode` *(required)* | `"plain"` or `"patch"`                                                       |
 | `extensionName`     | Optional extension display name (used by patch mode)                         |
 | `extensionFileName` | Optional extension `.yy` filename (used by patch mode)                       |
@@ -224,15 +208,11 @@ Controls generation/patching of `.yy` content related to your extension’s func
 
 #### `yy.mode`
 
-* **`plain`**
-  Produces a standalone `.yy` snippet/output which you can append/merge manually.
-
-* **`patch`**
-  Produces an updated extension `.yy` by patching the target file (recommended for automation).
+- **`plain`** — produces a standalone `.yy` snippet which you can append or merge manually.
+- **`patch`** — patches the target file directly (recommended for automation).
 
 > [!IMPORTANT]
-> If you use `patch` mode, you should treat the extension `.yy` as **build-managed** output.
-> This keeps function declarations in sync with GMIDL without manual edits.
+> In `patch` mode, treat the extension `.yy` as build-managed output. This keeps function declarations in sync with GMIDL without manual edits.
 
 ---
 
@@ -246,14 +226,13 @@ Optional output for integration helpers.
 | `outputFolder` | Folder to write injector scripts/files |
 
 > [!IMPORTANT]
-> This should be enabled if your extension needs to target GMRT.
+> Enable this if your extension needs to target GMRT.
 
 ---
 
-## 🌍 7. Targets (Platforms)
+## 7. Targets (Platforms)
 
-All native output is **target-driven**.
-Each enabled target activates platform-specific emitters and build presets.
+All native output is target-driven. Each enabled target activates platform-specific emitters and build presets.
 
 ### Common target fields
 
@@ -275,11 +254,7 @@ Each enabled target activates platform-specific emitters and build presets.
 }
 ```
 
-These targets:
-
-* Require C++
-* Emit shared libraries
-* Generate CMake presets automatically
+These targets require C++, emit shared libraries, and generate CMake presets automatically.
 
 ---
 
@@ -293,8 +268,6 @@ These targets:
 }
 ```
 
-#### Modes
-
 | Mode     | Description                    |
 | -------- | ------------------------------ |
 | `java`   | Java bridge (source only)      |
@@ -302,10 +275,7 @@ These targets:
 | `jni`    | Pure JNI (C++ native bindings) |
 
 > [!NOTE]
->
-> * `jni` mode **requires C++ bindings**
-> * `java` and `kotlin` modes generate source only
->   (no native build presets)
+> `jni` mode requires C++ bindings. `java` and `kotlin` modes generate source only — no native build presets.
 
 ---
 
@@ -321,8 +291,6 @@ These targets:
 }
 ```
 
-#### Modes
-
 | Mode     | Description                        |
 | -------- | ---------------------------------- |
 | `objc`   | Objective-C bridge                 |
@@ -330,21 +298,13 @@ These targets:
 | `native` | Obj-C wrapper over C++ native core |
 
 > [!NOTE]
->
-> `native` mode **requires C++ bindings**.
+> `native` mode requires C++ bindings.
 
 ---
 
-### 🎮 Consoles
+### Consoles
 
-Supported consoles:
-
-* Xbox
-* PlayStation 4
-* PlayStation 5
-* Nintendo Switch
-
-Example:
+Supported consoles: Xbox, PlayStation 4, PlayStation 5, Nintendo Switch.
 
 ```json
 "ps5": {
@@ -353,82 +313,11 @@ Example:
 }
 ```
 
-#### Nintendo Switch Configuration
-
-Nintendo Switch builds require additional configuration due to NDA compliance requirements.
-
-```json
-"switch": {
-  "enabled": true,
-  "outputFolder": "../"
-}
-```
-
-**Important:** Nintendo Switch support uses a **user-specific configuration pattern** to avoid exposing Nintendo SDK paths in version control.
-
-##### Setup Requirements
-
-1. **Environment Variable**
-   
-   Set `NINTENDO_SDK_ROOT` to your Nintendo SDK installation path.
-
-2. **CMakeUserPresets.json**
-   
-   After extgen generates the project, you must create a `CMakeUserPresets.json` file (gitignored) to configure SDK-specific paths.
-   
-   extgen generates a template at `templates/CMakeUserPresets.json.template` with the required structure:
-
-   ```json
-   {
-     "version": 6,
-     "configurePresets": [
-       {
-         "name": "switch-paths",
-         "hidden": true,
-         "cacheVariables": {
-           "CMAKE_C_COMPILER": {
-             "type": "FILEPATH",
-             "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
-           },
-           "CMAKE_CXX_COMPILER": {
-             "type": "FILEPATH",
-             "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
-           },
-           "NINTENDO_SDK_PROPS_PATH": "Build/VcProjectUtility/ImportNintendoSdk.props"
-         }
-       }
-     ]
-   }
-   ```
-
-3. **Build Commands**
-
-   ```bash
-   # Configure
-   cmake --preset switch-debug
-
-   # Build
-   cmake --build --preset switch-debug
-   ```
-
-##### Output Files
-
-Nintendo Switch builds produce three files that are all copied to the output folder:
-
-* `.nro` - Nintendo Relocatable Object (executable)
-* `.nrr` - Nintendo Relocatable Resource
-* `.nrs` - Debug symbols
-
-##### NDA Compliance
-
-* extgen **does not ship any Nintendo SDK files**
-* All SDK paths are configured via user-specific files (gitignored)
-* The committed CMake project contains **zero** Nintendo SDK paths
-* Users must provide their own Nintendo SDK installation and paths
+Console builds require SDK paths configured in `CMakeUserPresets.json` (gitignored). See [Console Setup](console_setup) for full instructions.
 
 ---
 
-## 🏗️ 8. Build System Configuration (`build`)
+## 8. Build System Configuration (`build`)
 
 Controls CMake generation.
 
@@ -445,8 +334,6 @@ Controls CMake generation.
 }
 ```
 
-### Options
-
 | Field            | Description                     |
 | ---------------- | ------------------------------- |
 | `emitCmake`      | Generate `CMakeLists.txt`       |
@@ -458,7 +345,7 @@ Controls CMake generation.
 
 ---
 
-## 📚 9. Extras
+## 9. Extras
 
 ### Documentation
 
@@ -473,23 +360,23 @@ Controls CMake generation.
 }
 ```
 
-Generates intermediate documentation data that can be consumed by other tools to produce final user-facing documentation.
+Generates intermediate documentation data consumable by downstream tools for producing user-facing documentation.
 
 ---
 
-## 📁 10. Path Resolution Rules
+## 10. Path Resolution Rules
 
 All paths:
 
-* May be **relative or absolute**
-* `root` is resolved **relative to the config file**
-* All other paths are resolved **relative to `root`**
-* Support environment variables
-* Support `~` on Unix systems
+- May be relative or absolute
+- `root` is resolved relative to the config file
+- All other paths are resolved relative to `root`
+- Support environment variables
+- Support `~` on Unix systems
 
 ---
 
-## 🔄 11. Common Workflows
+## 11. Common Workflows
 
 ### Full extension generation
 
@@ -511,7 +398,7 @@ extgen --config config.json
 
 ---
 
-## ✨ 12. Minimal Example
+## 12. Minimal Example
 
 ```json
 {
@@ -529,9 +416,8 @@ extgen --config config.json
 
 ---
 
-## 🧠 Final Notes
+## Notes
 
-* extgen is **target-driven**, not language-driven
-* C++ is emitted automatically **only when required**
-* The JSON Schema is the **source of truth**
-* If the schema validates, extgen will run ✅
+- extgen is target-driven, not language-driven
+- C++ is emitted automatically only when required by the selected targets
+- The JSON Schema is the source of truth — if the schema validates, extgen will run

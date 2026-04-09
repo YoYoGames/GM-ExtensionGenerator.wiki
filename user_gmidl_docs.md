@@ -1,40 +1,26 @@
-# GMIDL Introduction 🧩
+# GMIDL Introduction
 
-**How to Define Your API for extgen**
-
-GMIDL (GameMaker Interface Definition Language) is how you describe your extension API.
-
-From one `.gmidl` file, extgen generates:
-
-* 🎮 GML bindings
-* 🧠 C++ bridge code
-* 📱 Android glue
-* 🍎 iOS / tvOS glue
-* 🎮 Console integration
-* 🛠 CMake projects
-
-This guide explains GMIDL in the simplest possible way.
+GMIDL (GameMaker Interface Definition Language) is how you describe your extension API. From one `.gmidl` file, extgen generates GML bindings, C++ bridge code, Android glue, iOS/tvOS glue, console integration, and CMake projects.
 
 ---
 
-# 📚 Table of Contents
+## Table of Contents
 
-1. [Basic Structure](#-1-basic-structure)
-2. [Attributes](#-2-attributes-very-important)
-3. [Type Rules](#-3-the-most-important-rule-types)
-4. [Using type_hint](#-4-using-type_hint)
-5. [Collections](#-5-collections-arrays)
-6. [Optional Types](#-6-optional-types)
-7. [Functions](#-7-functions)
-8. [Classes (Structs)](#-8-classes-structs)
-9. [Enums](#-9-enums)
-10. [Quick Rules Summary](#-10-quick-rules-summary)
-11. [Special Types: Functions & Buffers](#%EF%B8%8F-11-special-types-in-extgen-functions--buffers)
-
+1. [Basic Structure](#1-basic-structure)
+2. [Attributes](#2-attributes)
+3. [Type Rules](#3-type-rules)
+4. [Using type_hint](#4-using-type_hint)
+5. [Collections](#5-collections)
+6. [Optional Types](#6-optional-types)
+7. [Functions](#7-functions)
+8. [Classes (Structs)](#8-classes-structs)
+9. [Enums](#9-enums)
+10. [Quick Rules Summary](#10-quick-rules-summary)
+11. [Special Types: Functions & Buffers](#11-special-types-functions--buffers)
 
 ---
 
-## 🧱 1. Basic Structure
+## 1. Basic Structure
 
 A GMIDL file looks like this:
 
@@ -62,48 +48,30 @@ enum MyEnum {
 }
 ```
 
-You define:
-
-* Functions
-* Classes (structs)
-* Enums
+You define functions, classes (structs), and enums.
 
 ---
 
-## 🏷 2. Attributes (Very Important)
+## 2. Attributes
 
-Anything inside brackets `[...]` is called an **attribute**.
-
-Attributes modify how extgen generates bindings, wrappers, metadata, and editor behavior.
-
-Example:
+Anything inside brackets `[...]` is an **attribute**. Attributes modify how extgen generates bindings, wrappers, metadata, and editor behavior.
 
 ```gmidl
 [global, bind = typed_gml]
 function my_function() : unit;
 ```
 
----
-
-### 🔎 What Are Attributes?
-
 Attributes can be:
 
-* ✅ **Flags** → `global`
-* 🔧 **Key/value pairs** → `bind = typed_gml`
-* 🧠 **Type modifiers** → `type_hint = \`uint64``
+- **Flags** — `global`
+- **Key/value pairs** — `bind = typed_gml`
+- **Type modifiers** — `` type_hint = `uint64` ``
 
-They can be applied to:
-
-* Functions
-* Classes
-* Properties (`[field]`)
-* Class functions
-* Structs
+They can be applied to functions, classes, properties (`[field]`), class functions, and structs.
 
 ---
 
-### 📌 Commonly Used Attributes
+### Commonly Used Attributes
 
 #### `global`
 
@@ -115,85 +83,51 @@ function do_something() : unit;
 ```
 
 > [!IMPORTANT]
->
-> GameMaker functions are globally accessible by default.
->
-> Currently, extgen does not enforce namespace scoping differences for `global`.
-> 
-> However, this attribute exists for forward compatibility.
-> When targeting environments that support namespaces (such as GMRT-only builds in the future), `global` will affect symbol visibility.
-
-**Best practice:** Always explicitly declare `global` when required by the spec.
+> GameMaker functions are globally accessible by default. `global` currently has no enforced namespace effect, but it exists for forward compatibility. When targeting environments that support namespaces (such as future GMRT-only builds), this attribute will affect symbol visibility. Always declare it explicitly when required by spec.
 
 ---
 
 #### `bind = typed_gml`
 
-Controls how a function binds to GML.
+Controls how a function binds to GML. `typed_gml` enables strict typed wrapper generation.
 
 ```gmidl
 [bind = typed_gml]
 function add(self, value : int32) : unit;
 ```
 
-`typed_gml` enables strict typed wrapper generation.
-
 ---
 
 #### `field`
 
-Marks a property as a generated struct field.
+Marks a property as a generated struct field. Only properties marked `[field]` are generated.
 
 ```gmidl
 [field]
 property id : int32 { get; set; }
 ```
 
-Only properties marked `[field]` are generated.
-
 ---
 
 #### `type_hint`
 
-Overrides or clarifies native typing.
+Overrides or clarifies native typing. Used when marshaling needs explicit type control.
 
 ```gmidl
 [field, type_hint = `uint64`]
 property handle : gmval { get; set; }
 ```
 
-Used when marshaling needs explicit type control.
-
----
-
-### 🧩 Additional Attributes
-
 ---
 
 #### `hidden`
 
-Removes the symbol from GML auto-complete (IntelliSense).
-
-Can be applied to:
-
-* Functions
-* Properties (`[field]`)
-* Classes
-
-Example:
+Removes the symbol from GML auto-complete (IntelliSense). Can be applied to functions, properties, and classes. Does not change binding behavior.
 
 ```gmidl
 [hidden]
 function __internal_helper() : unit;
 ```
-
-Use this for:
-
-* Internal APIs
-* Low-level utilities
-* Implementation details that should not be used directly
-
-This affects editor experience only — it does not change binding behavior.
 
 ---
 
@@ -206,11 +140,7 @@ Marks a function to be called automatically when the game starts.
 function initialize() : unit;
 ```
 
-Rules:
-
-* Only one `start_fn` is allowed per compilation module.
-* Cannot be used inside a class.
-* Must be a top-level function.
+Rules: only one `start_fn` per module; cannot be used inside a class; must be a top-level function.
 
 ---
 
@@ -223,33 +153,29 @@ Marks a function to be called automatically when the game finishes.
 function shutdown() : unit;
 ```
 
-Rules:
-
-* Only one `finish_fn` is allowed per compilation module.
-* Cannot be used inside a class.
-* Must be a top-level function.
+Rules: only one `finish_fn` per module; cannot be used inside a class; must be a top-level function.
 
 ---
 
-### ⚠ Attribute Constraints
+### Attribute Constraints
 
-* `start_fn` and `finish_fn` cannot be applied to class methods.
-* A module cannot declare more than one of each.
-* `field` only applies to properties.
-* `hidden` only affects editor visibility.
-* `global` exists for future namespace-aware targets.
-
----
-
-## 🧠 3. The Most Important Rule: Types
-
-There are **two ways** to declare types.
+- `start_fn` and `finish_fn` cannot be applied to class methods.
+- A module cannot declare more than one of each.
+- `field` only applies to properties.
+- `hidden` only affects editor visibility.
+- `global` exists for future namespace-aware targets.
 
 ---
 
-### ✅ A) Normal Types (Direct `: type` Syntax)
+## 3. Type Rules
 
-You can write these directly after `:`:
+There are two ways to declare types.
+
+---
+
+### A) Direct types
+
+These can be written directly after `:`:
 
 ```
 double
@@ -263,10 +189,8 @@ object
 array
 gmval
 func
-unit (return only)
+unit  (return only)
 ```
-
-#### Example
 
 ```gmidl
 function add(a: int32, b: int32) : int32;
@@ -274,27 +198,21 @@ function add(a: int32, b: int32) : int32;
 property name : string;
 ```
 
-These are the **only types allowed directly**.
-
 ---
 
-### ❗ B) Everything Else MUST Use `type_hint`
+### B) Everything else requires `type_hint`
 
-You must use `type_hint` if the type is:
+Use `type_hint` when the type is:
 
-* uint8
-* int8
-* uint16
-* int16
-* uint64
-* buffer
-* Custom enum
-* Custom class
-* Optional (`?`)
-* Collection (`[]`)
-* Fixed-size collection (`[X]`)
+- `uint8`, `int8`, `uint16`, `int16`, `uint64`
+- `buffer`
+- A custom enum
+- A custom class
+- Optional (`?`)
+- A collection (`[]`)
+- A fixed-size collection (`[X]`)
 
-The hint must be inside **backticks**:
+The hint value must be inside backticks:
 
 ```
 type_hint = `...`
@@ -302,23 +220,20 @@ type_hint = `...`
 
 ---
 
-# 🧩 4. Using `type_hint`
+## 4. Using `type_hint`
 
-#### Example: uint64
+#### uint64
 
 ```gmidl
 [field, type_hint = `uint64`]
 property channel_id : gmval { get; set; }
 ```
 
-Notice:
-
-* The visible type stays `gmval`
-* The real type is defined in `type_hint`
+The visible type stays `gmval`; the real type is defined in `type_hint`.
 
 ---
 
-#### Example: Custom Struct
+#### Custom struct
 
 ```gmidl
 [field, type_hint = `DiscordUserHandle`]
@@ -327,7 +242,7 @@ property user : gmval { get; set; }
 
 ---
 
-#### Example: Custom Enum
+#### Custom enum
 
 ```gmidl
 [field, type_hint = `DiscordStatusType`]
@@ -336,24 +251,18 @@ property status : gmval { get; set; }
 
 ---
 
-## 📚 5. Collections (Arrays)
+## 5. Collections
 
 Collections require `type_hint`.
 
-### 🔹 Dynamic Array
-
-Use `[]`
+### Dynamic array
 
 ```gmidl
 [field, type_hint = `uint64[]`]
 property participants : gmval { get; set; }
 ```
 
----
-
-### 🔹 Fixed Size Array
-
-Use `[X]`
+### Fixed-size array
 
 ```gmidl
 [field, type_hint = `uint8[16]`]
@@ -362,18 +271,16 @@ property key : gmval { get; set; }
 
 ---
 
-## ❓ 6. Optional Types
+## 6. Optional Types
 
 Optionals require `type_hint`.
-
-Use `?`
 
 ```gmidl
 [field, type_hint = `uint64?`]
 property parent_id : gmval { get; set; }
 ```
 
-You can combine features:
+Features can be combined:
 
 ```gmidl
 [field, type_hint = `DiscordUserHandle[]?`]
@@ -382,17 +289,15 @@ property users : gmval { get; set; }
 
 ---
 
-## 🧠 7. Functions
+## 7. Functions
 
 ### Parameters
-
-Parameter types are declared after the parameter name:
 
 ```gmidl
 function add(a: int32, b: int32) : int32;
 ```
 
-If special type required:
+When a parameter requires a special type:
 
 ```gmidl
 function get_user([type_hint = `uint64`] user_id) : gmval;
@@ -402,43 +307,31 @@ function get_user([type_hint = `uint64`] user_id) : gmval;
 
 ### Return Types
 
-Normal types:
+Normal return type:
 
 ```gmidl
 function get_count() : int32;
 ```
 
-Custom or advanced return type:
+Custom or advanced return type — the `type_hint` goes in the function attributes:
 
 ```gmidl
 [global, bind = typed_gml, type_hint = `DiscordCall`]
 function get_call() : gmval;
 ```
 
-#### ⚠ Important Rule
-
-| What         | Where does type_hint go? |
-| ------------ | ------------------------ |
-| Parameter    | Next to parameter        |
-| Return value | In function attributes   |
+| Location     | Where does `type_hint` go?          |
+| ------------ | ----------------------------------- |
+| Parameter    | Next to the parameter               |
+| Return value | In the function attribute list      |
 
 ---
 
+## 8. Classes (Structs)
 
+Classes represent structured objects returned to GML. They generate native structs (C++, Java, ObjC, Swift), GML constructors, and optional class-bound functions.
 
-## 🏗 8. Classes (Structs)
-
-Classes represent structured objects returned to GML.
-
-They generate:
-
-* 🧠 Native structs (C++, Java, ObjC, Swift, etc.)
-* 🎮 GML constructors
-* 📦 Optional class-bound functions (GML-side methods backed by native functions)
-
----
-
-## Required Format
+### Required Format
 
 ```gmidl
 [global]
@@ -452,67 +345,21 @@ class `[[StructName]]` prototype Object
 }
 ```
 
----
+### Rules
 
-# 🔎 Rules for Classes
-
----
-
-## 1️⃣ Must Have `[global]`
-
-Classes must always include the `global` attribute.
-
----
-
-## 2️⃣ Name Must Use Special Syntax
-
-The name must:
-
-* Be inside backticks
-* Be wrapped in `[[ ]]`
-
-Example:
-
-```gmidl
-class `[[User]]`
-```
-
-This is required for proper symbol resolution.
+1. **Must have `[global]`.**
+2. **Name must use special syntax** — inside backticks, wrapped in `[[ ]]`:
+   ```gmidl
+   class `[[User]]`
+   ```
+3. **Prototype must be `Object`.**
+4. **Properties must** use the `property` keyword, be marked `[field]`, and include `{ get; set; }`.
 
 ---
 
-## 3️⃣ Prototype Must Always Be `Object`
+### Class Functions
 
-```gmidl
-prototype Object
-```
-
-This is mandatory.
-
----
-
-## 4️⃣ Properties Must:
-
-* Use the `property` keyword
-* Be marked with `[field]`
-* Include `{ get; set; }`
-
-Example:
-
-```gmidl
-[field, type_hint = `uint64`]
-property id : gmval { get; set; }
-```
-
----
-
-# 🧩 Class Functions (Method-Like Functions)
-
-Classes may declare functions inside their body.
-
-These are **structural GML methods**, not native struct methods.
-
-Example:
+Classes may declare functions inside their body. These are structural GML methods, not native struct methods.
 
 ```gmidl
 [global]
@@ -522,28 +369,11 @@ class `[[BenchmarkSuite]]` prototype Object
     function add(self, fun : func) : unit;
 
     [bind = typed_gml]
-    function remove(self, fun : func) : unit;
-
-    [bind = typed_gml]
     function run_all(self) : unit;
-
-    [bind = typed_gml]
-    function report_print(self) : unit;
-
-    [bind = typed_gml]
-    function report_as_json(self) : unit;
 }
 ```
 
----
-
-## 🧠 What Gets Generated
-
-### 🎮 On the GML Side
-
-The generated constructor for `BenchmarkSuite` will include these functions as struct members.
-
-That means:
+**On the GML side**, the generated constructor includes these functions as struct members:
 
 ```gml
 var suite = new BenchmarkSuite();
@@ -551,107 +381,47 @@ suite.add(my_func);
 suite.run_all();
 ```
 
-You do **not** manually pass `self` in GML.
+`self` is not passed manually in GML — the wrapper injects the struct instance as the first argument.
 
-The wrapper automatically injects the struct instance as the first argument.
-
----
-
-### 🧩 On the Native Side
-
-Native code does **not** generate member methods inside the struct.
-
-Instead, extgen generates **namespaced free functions** with the following pattern:
-
-```
-<ClassName>__<function_name>(const ClassName& self, ...)
-```
-
-Example:
+**On the native side**, extgen generates namespaced free functions:
 
 ```cpp
 void BenchmarkSuite__add(const BenchmarkSuite& self, GMFunction fun);
+void BenchmarkSuite__run_all(const BenchmarkSuite& self);
 ```
 
-Important details:
-
-* The function name is prefixed with the class name.
-* `self` is automatically typed as the container class.
-* You do **not** need to declare a type for `self` in GMIDL.
-* `self` is always resolved to the enclosing class type.
+- The function name is prefixed with the class name.
+- `self` is automatically typed as the containing class.
+- You do not declare a type for `self` in GMIDL.
 
 ---
 
-## 🔄 How Binding Works
+### Design Notes
 
-1. GML calls:
-
-   ```gml
-   suite.add(my_func);
-   ```
-
-2. The generated wrapper:
-
-   * Injects `suite` as `self`
-   * Marshals other parameters
-   * Calls the native function:
-
-   ```cpp
-   BenchmarkSuite__add(self, fun);
-   ```
-
-This keeps the class clean and lightweight.
-
----
-
-# 💡 Design Philosophy
-
-Class functions are:
-
-* Structurally attached to GML structs
-* Implemented as free functions natively
-* Function-oriented rather than object-oriented at the native level
-
-This provides:
-
-* Lightweight marshalling
-* Cleaner ABI surface
-* Lower wire overhead
-* Better performance for handle-based designs
-
-A common pattern is to store only a small native handle inside the struct:
+Class functions use a free-function pattern at the native level. This keeps the ABI surface lightweight and works well with handle-based designs:
 
 ```gmidl
 [field]
 property handle : uint64 { get; set; }
 ```
 
-Then implement all behavior via class functions that operate on that handle.
-
-This keeps:
-
-* The struct small
-* Native memory ownership controlled
-* The GML interface clean and expressive
+Store a small native handle in the struct and implement all behavior via class functions that operate on that handle. This keeps native memory ownership controlled and the GML interface clean.
 
 ---
 
-# ⚠ Important Notes
+### Class Constraints
 
-* Class functions must still use normal GMIDL function syntax.
-* The first parameter must be named `self`.
-* You do not need to specify a type for `self`.
-* `self` will always be resolved as the containing class type.
-* Native structs do not receive member methods.
-* Only properties marked `[field]` are generated as struct fields.
-* `{ get; set; }` is required for properties.
-* extgen does not support custom getters/setters.
+- Class functions must use normal GMIDL function syntax.
+- The first parameter must be named `self`.
+- `self` is resolved as the containing class type — no explicit type needed.
+- Native structs do not receive member methods.
+- Only properties marked `[field]` are generated as struct fields.
+- `{ get; set; }` is required for all properties.
+- Custom getters/setters are not supported.
 
 ---
 
-## 🔠 9. Enums
-
-Enums are simple but follow rules.
+## 9. Enums
 
 ### Required Format
 
@@ -665,185 +435,84 @@ enum ActivityActionTypes
 }
 ```
 
----
+### Rules
 
-### 🔎 Rules for Enums
-
-#### 1️⃣ Must Have `[global]`
-
-Just like classes and functions.
-
----
-
-#### 2️⃣ Can Use `bind = typed_gml`
-
-If you want a strongly-typed GML enum, include:
-
-```gmidl
-bind = typed_gml
-```
-
----
-
-#### 3️⃣ Underlying Type
-
-You can specify underlying type:
-
-```gmidl
-enum ErrorCode : int32
-{
-    None = 0,
-    NetworkError = 1
-}
-```
-
-Allowed directly:
-
-```
-int32
-uint32
-int64
-```
-
-If you need something like `uint8`, you must use `type_hint`:
-
-```gmidl
-[global, type_hint = `uint8`]
-enum SmallEnum
-{
-    A = 0,
-    B = 1
-}
-```
+1. Must have `[global]`.
+2. `bind = typed_gml` produces a strongly-typed GML enum.
+3. Underlying type can be specified directly for `int32`, `uint32`, `int64`:
+   ```gmidl
+   enum ErrorCode : int32
+   {
+       None = 0,
+       NetworkError = 1
+   }
+   ```
+   For other types (e.g. `uint8`), use `type_hint`:
+   ```gmidl
+   [global, type_hint = `uint8`]
+   enum SmallEnum { A = 0, B = 1 }
+   ```
+4. Enum member values must be numeric integers.
 
 ---
 
-#### 4️⃣ Values Must Be Numeric
+## 10. Quick Rules Summary
 
-Enum members must be integer values.
-
----
-
-## 📋 10. Quick Rules Summary
-
-#### ✅ Direct Types Allowed
+### Direct types (no `type_hint` needed)
 
 ```
-double
-float
-int32
-uint32
-int64
-bool
-string
-object
-array
-gmval
-func
-unit
+double  float  int32  uint32  int64  bool  string  object  array  gmval  func  unit
 ```
 
----
+### Requires `type_hint`
 
-#### ❗ Must Use type_hint For
+- `uint8`, `int8`, `uint16`, `int16`, `uint64`
+- `buffer`
+- Custom enums and classes
+- Arrays (`[]`), fixed arrays (`[X]`), optionals (`?`)
 
-* uint8
-* int8
-* uint16
-* int16
-* uint64
-* buffer
-* Custom enums
-* Custom classes
-* Arrays (`[]`)
-* Fixed arrays (`[X]`)
-* Optionals (`?`)
-
----
-
-#### 🧩 Syntax Summary
+### Syntax summary
 
 | Feature       | Syntax                  |
 | ------------- | ----------------------- |
 | Dynamic array | `Type[]`                |
 | Fixed array   | `Type[4]`               |
 | Optional      | `Type?`                 |
-| Hint required | ``type_hint = `Type` `` |
+| Hint required | `` type_hint = `Type` `` |
 
 ---
 
-## 🎯 Example: Complete Function
+### Complete example
 
 ```gmidl
 [global, bind = typed_gml, type_hint = `DiscordCall`]
 function get_call([type_hint = `uint64`] channel_id) : gmval;
 ```
 
-What happens:
-
-* `channel_id` is uint64
-* Return type is DiscordCall
-* GML receives a typed struct
+- `channel_id` is `uint64`
+- Return type is `DiscordCall`
+- GML receives a typed struct
 
 ---
 
-## 🎯 Final Takeaway
+## 11. Special Types: Functions & Buffers
 
-GMIDL is intentionally strict to keep generation predictable.
+### Restrictions
 
-Follow these steps:
+`func` and `buffer` are **only allowed as function parameters**. They cannot be:
 
-1. Use normal types whenever possible.
-2. Use `type_hint` for everything advanced.
-3. Always use backticks in hints.
-4. Use `[]`, `[X]`, and `?` inside hints.
-5. Return type hints go in function attributes.
-6. Parameter hints go next to parameters.
-7. Classes must follow exact naming rules.
-8. Enums must be numeric.
+- Struct/class property types
+- Function return types
 
 ---
 
-## ⚠️ 11. Special Types in extgen (Functions & Buffers)
+### `func` → `GMFunction`
 
-This section describes **limitations and runtime behavior** specific to extgen.
-
-These rules are important.
-
----
-
-### 🚫 1. Functions and Buffers Cannot Be Struct Members
-
-In extgen:
-
-❌ You **cannot**:
-
-* Use `func` inside a struct/class property
-* Use `buffer` inside a struct/class property
-* Return `func` from a function
-* Return `buffer` from a function
-
-These types are **only allowed as function parameters**.
-
----
-
-### 🧠 2. Functions (`func` → GMFunction)
-
-In GMIDL:
-
-```
+```gmidl
 function do_something(callback: func) : unit;
 ```
 
-In native C++ this becomes:
-
-```
-GMFunction
-```
-
----
-
-#### 🔹 Native API
+In native C++, this becomes `GMFunction`.
 
 ```cpp
 std::uint64_t getId() const;
@@ -852,201 +521,68 @@ template<class... Args>
 void call(Args&&... args) const;
 ```
 
----
+Functions passed from GML are represented as lightweight handles. They are cleaned up automatically when they go out of scope — no manual release needed.
 
-#### 🔹 How It Works
-
-* Functions are passed from GML into native code.
-* They are represented as a lightweight handle.
-* You do **not** need to release them.
-* They are automatically cleaned up when they go out of scope.
-
----
-
-#### 🔹 Calling Back Into GameMaker
-
-You call them like this:
+**Calling back into GameMaker:**
 
 ```cpp
 callback.call(123, "hello", myStruct);
 ```
 
-You can pass:
+Accepted argument types: numeric scalars, custom structs, custom enums, `std::string`, `std::string_view`, `const char*`.
 
-* ✅ Numeric scalars
-* ✅ Custom structs
-* ✅ Custom enums
-* ✅ `std::string`
-* ✅ `std::string_view`
-* ✅ `const char*`
+**Thread safety:** `call()` is thread-safe. Data is queued internally and executed in GameMaker's next frame. Safe to call from worker threads.
 
 ---
 
-#### 🔹 Thread Safety
+### `buffer` → `GMBuffer`
 
-The `call()` method is **thread-safe**.
-
-When called:
-
-* Data is queued internally
-* Execution happens in **GameMaker’s next frame**
-* It is safe to call from worker threads
-
-You do not need to handle synchronization.
-
----
-
-### 📦 3. Buffers (`buffer` → GMBuffer)
-
-In GMIDL:
-
-```
+```gmidl
 function process_data([type_hint = `buffer`] data) : unit;
 ```
 
-When using buffers:
-
-```
-[type_hint = `buffer`]
-```
-
-In native C++ this becomes:
+In native C++:
 
 ```cpp
 struct GMBuffer {
-private:
-    void* ptr;
-    std::uint64_t size;
-
-public:
-    GMBufferReader getReader();
-    GMBufferWriter getWriter();
-
     void* data() const noexcept;
     std::uint64_t length() const noexcept;
+
+    GMBufferReader getReader();
+    GMBufferWriter getWriter();
 };
 ```
 
----
-
-#### 🔹 What GMBuffer Represents
-
-It is a raw memory block passed from GameMaker.
-
-You can:
-
-* Read from it
-* Write to it
-* Access raw pointer
-
----
-
-### 📖 4. Reading From a Buffer
+**Reading:**
 
 ```cpp
 auto reader = buffer.getReader();
-```
-
-You can:
-
-```cpp
 reader.read<T>();
 reader.readBytes(ptr, size);
 ```
 
-You can safely read:
-
-* Primitive numeric types
-* Raw bytes
-``
----
-
-### ✍ 5. Writing To a Buffer
+**Writing:**
 
 ```cpp
 auto writer = buffer.getWriter();
-```
-
-You can:
-
-```cpp
 writer.write<T>(value);
 writer.writeBytes(ptr, size);
 ```
 
----
+> [!IMPORTANT]
+> Buffers are raw memory. You cannot write custom structs, enums, strings, or other complex types directly. Serialize them to raw bytes first.
 
-#### ⚠ Important Buffer Limitation
-
-When writing directly to buffers:
-
-❌ You CANNOT write:
-
-* Custom structs
-* Custom enums
-* Strings
-* string_view
-* Complex types
-
-You must manually serialize these types into raw bytes.
-
-Buffers are raw memory only.
+**On Android (JNI):** buffers are represented as `java.nio.ByteBuffer`.
 
 ---
 
-### 📱 6. Android Representation
+### Summary
 
-On Android (JNI/Java side):
+| Type   | As parameter | As struct field | As return value |
+| ------ | ------------ | --------------- | --------------- |
+| `func`   | ✅ Yes       | ❌ No           | ❌ No           |
+| `buffer` | ✅ Yes       | ❌ No           | ❌ No           |
 
-Buffers are represented as:
+Use `func` for async callbacks, `buffer` for binary payloads, structs for typed data, and enums for strongly typed states.
 
-```
-java.nio.ByteBuffer
-```
-
-This maps directly to the native memory block.
-
----
-
-### 🎯 Summary
-
-| Type   | Allowed as Parameter | Allowed as Struct Field | Allowed as Return |
-| ------ | -------------------- | ----------------------- | ----------------- |
-| func   | ✅ Yes                | ❌ No                    | ❌ No              |
-| buffer | ✅ Yes                | ❌ No                    | ❌ No              |
-
----
-
-### 💡 Best Practice
-
-Use:
-
-* `func` for async callbacks
-* `buffer` for binary payloads only
-* Structs for typed data
-* Enums for strongly typed states
-
-Avoid mixing buffers with complex type systems.
-
----
-
-### 🧩 Why This Restriction Exists
-
-extgen is hybrid:
-
-* Must work in C++
-* Must work in GMRT
-* Must work in legacy runner
-* Must work across all supported platforms
-
-Functions and buffers are runtime primitives, not data structures.
-
-Keeping them parameter-only guarantees:
-
-* Stable ABI
-* Cross-platform behavior
-* Safe memory ownership
-
----
-
-This makes the system predictable and safe across all platforms.
+This restriction ensures a stable ABI and consistent cross-platform behavior (C++, GMRT, legacy runner, all supported platforms).

@@ -1,13 +1,7 @@
 
-# extgen - Architecture & Developer Documentation
+# extgen — Architecture & Developer Documentation
 
-This document explains the internal architecture of **extgen**, a schema-driven, multi-platform code generation tool for GameMaker extensions.
-
-It is intended for:
-
-* Contributors extending the generator
-* Maintainers reviewing or refactoring core systems
-* Advanced users embedding extgen in larger build pipelines
+This document describes the internal architecture of extgen. It is intended for contributors extending the generator, maintainers reviewing or refactoring core systems, and advanced users embedding extgen in larger build pipelines.
 
 ---
 
@@ -16,23 +10,23 @@ It is intended for:
 1. [High-Level Architecture](#high-level-architecture)
 2. [Execution Flow](#execution-flow)
 3. [Core Domains](#core-domains)
-   * [App Layer](#1-app-layer-extgenapp)
-   * [Configuration & Schema](#2-configuration--schema-extgenmodelsconfig)
-   * [Planning & Validation](#3-planning--validation-emitterplan)
-   * [Emitters](#4-emitters-extgenemitters)
+   - [App Layer](#1-app-layer-extgenapp)
+   - [Configuration & Schema](#2-configuration--schema-extgenmodelsconfig)
+   - [Planning & Validation](#3-planning--validation-emitterplan)
+   - [Emitters](#4-emitters-extgenemitters)
 4. [Emitter Architecture](#emitter-architecture)
 5. [Target-Driven Design](#target-driven-design)
 6. [Configuration → Settings Mapping](#configuration--settings-mapping)
 7. [Schema Generation & Patching](#schema-generation--patching)
-8. [Adding a New Target](#-adding-a-new-target)
-9. [Adding a New Emitter](#-adding-a-new-emitter)
+8. [Adding a New Target](#adding-a-new-target)
+9. [Adding a New Emitter](#adding-a-new-emitter)
 10. [Design Principles](#design-principles)
 
 ---
 
 ## High-Level Architecture
 
-At a high level, **extgen** follows a strict pipeline:
+extgen follows a strict pipeline:
 
 ```
 Config (JSON + Schema)
@@ -48,10 +42,10 @@ Build System Emission (CMake)
 
 Key characteristics:
 
-* **Schema-first**: All configuration is validated and documented via JSON Schema
-* **Target-driven**: Platforms determine what code is generated
-* **Stateless emitters**: Emitters are pure functions over IR + settings
-* **Explicit planning**: All decisions are resolved before emission begins
+- **Schema-first** — all configuration is validated and documented via JSON Schema
+- **Target-driven** — platforms determine what code is generated
+- **Stateless emitters** — emitters are pure functions over IR + settings
+- **Explicit planning** — all decisions are resolved before emission begins
 
 ---
 
@@ -65,12 +59,9 @@ Program.cs
 
 Responsibilities:
 
-* Parse CLI arguments
-* Print tool version
-* Route to either:
-
-  * `--init` → project initialization
-  * `--config` → code generation
+- Parse CLI arguments
+- Print tool version
+- Route to `--init` (project initialization) or `--config` (code generation)
 
 No business logic lives here.
 
@@ -99,31 +90,21 @@ Program
 
 **Purpose:** Orchestration only.
 
-Key classes:
+Key classes: `CodegenRunner`, `ProjectInitializer`, `ConfigSchemaService`.
 
-* `CodegenRunner`
-* `ProjectInitializer`
-* `ConfigSchemaService`
-
-These classes:
-
-* Do **not** generate code
-* Do **not** contain platform logic
-* Do **not** know about CMake internals
-
-They exist to **coordinate subsystems**, not implement them.
+These classes do not generate code, do not contain platform logic, and do not know about CMake internals. They coordinate subsystems.
 
 ---
 
 ### 2. Configuration & Schema (`extgen.Models.Config`)
 
-This is the **source of truth** for extgen.
+The source of truth for extgen.
 
 Key concepts:
 
-* Strongly-typed configuration models
-* Fully auto-generated JSON Schema
-* Backwards-safe schema patching
+- Strongly-typed configuration models
+- Fully auto-generated JSON Schema
+- Backwards-safe schema patching
 
 #### Structure
 
@@ -139,26 +120,18 @@ Models/Config
  └─ Extras/
 ```
 
-Important rules:
-
-* **Config types describe intent**
-* They are *not* optimized for emitters
-* They mirror schema 1:1
+Config types describe intent. They are not optimized for emitters and mirror the schema 1:1.
 
 ---
 
 ### 3. Planning & Validation (`EmitterPlan`)
 
-This is one of the most important architectural pieces.
+`EmitterPlan` resolves all conditional logic before emission begins:
 
-**EmitterPlan answers questions like:**
-
-* Do we need C++ at all?
-* Are bindings allowed?
-* Which targets are enabled?
-* Is this configuration logically valid?
-
-All conditional logic lives here.
+- Does this configuration need C++ at all?
+- Are bindings permitted?
+- Which targets are enabled?
+- Is this configuration logically valid?
 
 ```csharp
 NeedsCpp
@@ -168,23 +141,13 @@ AndroidMode
 IosMode
 ```
 
-Emitters **never re-decide** these things.
-
-> 🧠 Think of `EmitterPlan` as the compiler frontend, and emitters as backend passes.
+Emitters never re-evaluate these questions. Think of `EmitterPlan` as the compiler frontend and emitters as backend passes.
 
 ---
 
 ### 4. Emitters (`extgen.Emitters`)
 
-Emitters convert **IR → files**.
-
-They are:
-
-* Stateless
-* Deterministic
-* Side-effect limited to file output
-
-Structure:
+Emitters convert IR to files. They are stateless, deterministic, and limited to file output as a side effect.
 
 ```
 Emitters/
@@ -202,11 +165,7 @@ Emitters/
  └─ Doc/
 ```
 
-Each emitter:
-
-* Accepts an **EmitterSettings** object
-* Emits files based on IR
-* Does not read config directly
+Each emitter accepts an `EmitterSettings` object and emits files based on IR. Emitters do not read config directly.
 
 ---
 
@@ -221,70 +180,31 @@ interface IIrEmitter
 }
 ```
 
-### Why this matters
-
-* Emitters can be unit tested in isolation
-* Emitters can be reordered safely
-* Emitters do not depend on CLI or config formats
+This design allows emitters to be unit tested in isolation, safely reordered, and developed without coupling to CLI or config formats.
 
 ---
 
 ## Target-Driven Design
 
-extgen is **not language-driven**.
+extgen is not language-driven.
 
-❌ Bad mental model:
+The incorrect mental model: _"Enable C++, enable GML, enable iOS."_
 
-> “Enable C++, enable GML, enable iOS”
+The correct model: _"I am targeting iOS in native mode, therefore C++, ObjC glue, and CMake support are required."_
 
-✅ Correct model:
-
-> “I am targeting iOS in native mode, therefore I need C++, ObjC glue, and CMake support.”
-
-Targets decide:
-
-* Which emitters run
-* Which languages are required
-* Which build artifacts exist
-
-This avoids invalid states like:
-
-* “Swift enabled without iOS”
-* “JNI enabled without Android”
+Targets decide which emitters run, which languages are required, and which build artifacts exist. This avoids invalid states such as Swift enabled without iOS, or JNI enabled without Android.
 
 ---
 
 ## Configuration → Settings Mapping
 
-You correctly identified that enforcing a generic interface like:
-
-```csharp
-IFromConfig<TSettings, TConfig>
-```
-
-was **conceptually wrong**.
-
-### Final Design (Correct)
-
-* **Config models** live in `Models.Config`
-* **EmitterSettings** live near emitters
-* Mapping happens in **explicit mappers**
-
-Example:
+Config models live in `Models.Config`. EmitterSettings live near their emitters. Mapping happens in explicit mappers:
 
 ```csharp
 AndroidEmitterSettings.ToSettings(AndroidTargetConfig cfg)
 ```
 
-Why this is correct:
-
-* No magic interfaces
-* No reflection
-* No enforced coupling
-* Easy to debug
-* Easy to change
-
-> Mapping is orchestration logic, not domain logic.
+No generic interfaces, no reflection, no enforced coupling. Mapping is orchestration logic, not domain logic.
 
 ---
 
@@ -298,10 +218,7 @@ Schema is generated directly from `ExtGenConfig`:
 JsonSerializerOptions.Default.GetJsonSchemaAsNode(typeof(ExtGenConfig))
 ```
 
-This guarantees:
-
-* Schema is always up-to-date
-* No hand-maintained schema drift
+This guarantees the schema is always up-to-date with no hand-maintained drift.
 
 ---
 
@@ -309,82 +226,59 @@ This guarantees:
 
 When running with `--config`:
 
-* Schema is rewritten next to config
-* `$schema` is injected or updated
-* Unknown JSON properties are preserved
+- Schema is rewritten next to the config file
+- `$schema` is injected or updated
+- Unknown JSON properties are preserved
 
-This enables:
-
-* Editor auto-completion
-* Safe upgrades
-* Forward compatibility
+This supports editor auto-completion, safe upgrades, and forward compatibility.
 
 ---
 
-## 🚀 Adding a New Target
+## Adding a New Target
 
-Example: Adding `VisionOS`
-
-Steps:
+Example: adding `VisionOS`
 
 1. Add `VisionOsTargetConfig`
 2. Extend `ExtGenConfig.Targets`
 3. Update `EmitterPlan`
-4. Add emitter (if needed)
-5. Extend CMakeEmitter for presets
+4. Add an emitter if required
+5. Extend `CmakeEmitter` for presets
 
 No existing emitter needs to change unless it supports the new target.
 
 ---
 
-## 🧩 Adding a New Emitter
+## Adding a New Emitter
 
-Example: Adding `Rust` bindings
+Example: adding `Rust` bindings
 
 1. Create `RustEmitterSettings`
 2. Create `RustEmitter : IIrEmitter`
-3. Map from config → settings
+3. Map from config to settings
 4. Register in `CodegenRunner`
 
-Emitters never talk to each other.
+Emitters do not communicate with each other.
 
 ---
 
 ## Design Principles
 
-### 1. No Implicit Behavior
+### No implicit behavior
 
-Everything is explicit:
+Everything is explicit — no magic enabling, no inferred side effects.
 
-* No “magic” enabling
-* No inferred side effects
+### Target over language
 
----
+Targets decide which languages are required, not the other way around.
 
-### 2. Target > Language
+### Schema is the contract
 
-Targets decide languages, not the other way around.
+If it is not in the schema, it is not supported.
 
----
+### Emitters are intentionally simple
 
-### 3. Schema Is the Contract
+All conditional logic lives in planning and validation. Emitters receive a resolved plan and emit files.
 
-If it’s not in the schema, it’s not supported.
+### Compiler-style toolchain
 
----
-
-### 4. Emitters Are Dumb (On Purpose)
-
-All intelligence lives in:
-
-* Planning
-* Validation
-* Configuration
-
----
-
-### 5. Production-Grade First
-
-This is not a script.
-It is a compiler-style toolchain.
-
+extgen is not a script. It follows a compiler-style pipeline: parse → validate → plan → emit.

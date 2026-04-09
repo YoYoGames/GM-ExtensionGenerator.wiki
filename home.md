@@ -1,41 +1,36 @@
 
-# extgen - GameMaker Extension Code Generator
+# extgen — GameMaker Extension Code Generator
 
-Welcome to **extgen**, a schema-driven code generator for **GameMaker native extensions**.
+extgen is a schema-driven code generator for GameMaker native extensions.
 
-From a single **GMIDL** input file, extgen can generate:
+From a single GMIDL input file, extgen generates:
 
-- **GML bindings** (plus optional runtime helpers)
-- **Native glue code** for multiple platforms (Android / iOS / tvOS / consoles)
-- A complete **CMake project + presets** to build your extension
-- Optional **docs output** for downstream tooling
-- **NDA-compliant console configurations** (user-specific SDK paths, gitignored)
+- GML bindings (plus optional runtime helpers)
+- Native glue code for multiple platforms (Android / iOS / tvOS / consoles)
+- A complete CMake project and presets
+- Optional documentation output for downstream tooling
+- NDA-compliant console configurations (user-specific SDK paths, gitignored)
 
-The goal: **one source of truth** → **repeatable, consistent extension output**.
+The goal is a single source of truth that produces consistent, repeatable extension output across all targets.
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1) Initialize a project folder
 
 ```bash
 extgen --init ./my-extension
-````
+```
 
 This creates:
 
-* `config.json`
-* `extgen.schema.json`
+- `config.json`
+- `extgen.schema.json`
 
 ### 2) Edit `config.json`
 
-Set:
-
-* your GMIDL input (`input`)
-* your output root (`root`)
-* desired targets (`targets.*`)
-* build emission (`build.emitCmake`)
+Set your GMIDL input (`input`), output root (`root`), desired targets (`targets.*`), and build emission (`build.emitCmake`).
 
 ### 3) Generate
 
@@ -45,61 +40,44 @@ extgen --config ./my-extension/config.json
 
 ---
 
-## 📚 Wiki Navigation
+## Wiki Navigation
 
-### ✅ Getting Started
+### Getting Started
 
-* **User Manual** - how to run extgen, configure targets, and understand all schema options
-* **GMIDL Introduction** - how to start declaring your extension functions
-* **Implementation Workflow** - recommended / suggested workflows for the various targets
+- **[User Manual](user_cli_docs)** — running extgen, configuring targets, all schema options
+- **[GMIDL Introduction](user_gmidl_docs)** — declaring functions, classes, and enums
+- **[Implementation Workflow](user_impl_workflow)** — recommended workflows for each target
+- **[Console Setup](console_setup)** — SDK configuration for Switch, PS4, and PS5
 
-### 🧰 Development
+### Development
 
-* **Architecture / Developer Docs** - project structure, emitters, pipeline, where to contribute
-* **Build extgen** - build the tool from CLI, Visual Studio, or VS Code
----
-
-## 🧭 Key Concepts
-
-### ✅ Schema-driven configuration
-
-Your `config.json` is validated via `extgen.schema.json`.
-If the schema validates, extgen should run reliably.
-
-### 🎯 Target-driven output
-
-extgen is **target-driven**, not “language toggles driven”.
-
-Enabling a target (like Windows or iOS) automatically implies the correct underlying emitters (like C++ where required).
-
-### 🧪 Profiles
-
-Use profiles to control what gets emitted:
-
-* **Full** → bindings + native glue + build system
-* **BindingsOnly** → only bindings (no native/build output)
-* **BuildOnly** → only build system (CMake / presets)
+- **[Architecture / Developer Docs](dev_tech_docs)** — project structure, emitters, pipeline, contribution guide
+- **[Building extgen](dev_build_docs)** — building from CLI, Visual Studio, or VS Code
 
 ---
 
-## 🛟 Need Help?
+## Key Concepts
 
-* If you're a user: start with **User Manual**
-* If you're contributing: start with **Architecture / Developer Docs**
-* If you’re building the tool: go to **Build extgen**
+### Schema-driven configuration
+
+`config.json` is validated via `extgen.schema.json`. If the schema validates, extgen will run.
+
+### Target-driven output
+
+extgen is target-driven, not language-toggle driven. Enabling a target (such as Windows or iOS) automatically implies the correct underlying emitters — C++ where required, platform glue where needed.
+
+### Profiles
+
+Profiles control what categories of output are generated:
+
+- **Full** — bindings + native glue + build system
+- **BindingsOnly** — only bindings (no native/build output)
+- **BuildOnly** — only build system (CMake / presets)
 
 ---
 
-## ✨ Contributing
+## Need Help?
 
-extgen is designed to be extended:
-
-* new platforms
-* new emitters
-* improved templates
-* better docs and examples
-
-If you want to contribute, check **Architecture / Developer Docs** and follow the repository contribution guidelines.
-
-Happy generating 🚀
-
+- For usage: start with the **[User Manual](user_cli_docs)**
+- For contributing: start with **[Architecture / Developer Docs](dev_tech_docs)**
+- For building the tool: see **[Building extgen](dev_build_docs)**

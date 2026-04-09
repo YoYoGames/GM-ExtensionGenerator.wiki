@@ -1,38 +1,35 @@
 
-# Implementation Workflow 🛠️
+# Implementation Workflow
 
-This page explains **where you implement your extension**, how the generated **CMake project** is intended to be used, and how the workflow differs by target/platform.
+This page explains where you implement your extension logic, how the generated CMake project is intended to be used, and how the workflow differs by target.
 
-extgen generates a **multi-platform CMake project**, but **the extension logic itself is always your responsibility** and lives inside the `src/` folder (plus target-specific glue for some platforms).
-
-> ✅ **Key idea:** extgen generates the *bridge + build system*, you implement the *feature code*.
+extgen generates the bridge code and build system. The extension logic itself always lives in the `src/` folder (plus target-specific glue for some platforms).
 
 ---
 
-## 📁 Project Layout (What You Own vs What extgen Owns)
+## Project Layout
 
-After running extgen, your folder usually looks like:
+After running extgen, the folder structure is:
 
-* `code_gen/` → generated bridge code (do not hand-edit)
-* `cmake/` → helper scripts (packaging, xcframework, etc.)
-* `src/` ✅ → **your implementation lives here**
+- `code_gen/` — generated bridge code (do not hand-edit)
+- `cmake/` — helper scripts (packaging, xcframework, etc.)
+- `src/` — your implementation lives here
+  - `src/CMakeLists.txt` — controls which files build per platform
+  - `src/native/`, `src/ios/`, `src/tvos/`, etc. — platform implementations
+- `third_party/` — optional integration point for SDKs and libraries
 
-  * `src/CMakeLists.txt` ✅ → **you control which files build per platform**
-  * `src/native/`, `src/ios/`, `src/tvos/`, etc. ✅ → your platform implementations
-* `third_party/` → optional integration point for SDKs / libraries
+The general workflow:
 
-The workflow is:
-
-1. **Edit GMIDL** → defines the public API
-2. Run **extgen** → regenerates bindings + project
-3. Implement platform behavior in **`src/`**
-4. Build via CMake presets (or via IDE toolchains)
+1. Edit GMIDL to define the public API.
+2. Run extgen to regenerate bindings and the project.
+3. Implement platform behavior in `src/`.
+4. Build via CMake presets or via IDE toolchains.
 
 ---
 
-## 🧠 Platform Detection Helpers (CMake)
+## Platform Detection Helpers (CMake)
 
-The root `CMakeLists.txt` provides platform classification booleans like:
+The root `CMakeLists.txt` provides platform classification booleans:
 
 ```cmake
 set(EXTGEN_IS_IOS FALSE)
@@ -63,24 +60,25 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Prospero")
 endif()
 ```
 
-You can use these in `src/CMakeLists.txt` to decide what to compile, which defines to add, and which files belong to each platform.
+Use these in `src/CMakeLists.txt` to control which files compile, which defines are added, and which files belong to each platform.
 
-Additionally, the following preprocessor defines are automatically set:
+The following preprocessor defines are set automatically:
 
-* `OS_SWITCH` - Nintendo Switch builds
-* `OS_WINDOWS` - Windows builds
-* `OS_ANDROID` - Android builds
-* `OS_IOS` / `OS_TVOS` - Apple mobile platforms
-
-These defines control platform-specific behavior in generated code (export macros, platform APIs, etc.).
+| Define | Platform |
+|---|---|
+| `OS_SWITCH` | Nintendo Switch |
+| `OS_WINDOWS` | Windows |
+| `OS_ANDROID` | Android |
+| `OS_IOS` | iOS |
+| `OS_TVOS` | tvOS |
+| `OS_PS4` | PlayStation 4 |
+| `OS_PS5` | PlayStation 5 |
 
 ---
 
-## 🍏 iOS / tvOS XCFramework Headers (Required)
+## iOS / tvOS XCFramework Headers
 
-When building an XCFramework, we must tell the packaging step which **public headers** to include.
-
-In your `src/CMakeLists.txt`, extgen places something like:
+When building an XCFramework, the packaging step requires a list of public headers. extgen places these variables in `src/CMakeLists.txt`:
 
 ```cmake
 set(EXT_PUBLIC_HEADERS_IOS
@@ -92,72 +90,51 @@ set(EXT_PUBLIC_HEADERS_TVOS
   CACHE STRING "Semicolon-separated list of public headers to embed in the tvOS xcframework")
 ```
 
-✅ **You must keep this list correct** if you change your `src/ios` or `src/tvos` layout.
-
-> Why this matters: `xcodebuild -create-xcframework` requires a **headers folder**. extgen collects these files into that folder during packaging.
-
----
-
-## ✅ Workflow by Target
+> [!IMPORTANT]
+> Keep this list correct if you change your `src/ios` or `src/tvos` layout. `xcodebuild -create-xcframework` requires a headers folder; extgen collects these files into that folder during packaging.
 
 ---
 
-# 🤖 Android (Java & Kotlin modes)
+## Workflow by Target
+
+---
+
+## Android (Java & Kotlin modes)
 
 ### What gets generated
 
-* No C/C++ library build
-* Pure Java/Kotlin glue code emitted into the target output folder (default: `../AndroidSource/...`)
+- No C/C++ library build
+- Pure Java/Kotlin glue code emitted into the target output folder (default: `../AndroidSource/...`)
 
 ### What you implement
 
-You implement the platform behavior in the generated Java/Kotlin layer.
+Implement platform behavior in the generated Java/Kotlin layer.
 
-A module-named file is generated, for example:
+A module-named file is generated:
 
-* `../AndroidSource/Java/<ModuleName>.java`
+- `../AndroidSource/Java/<ModuleName>.java`
 
-And an **internal interface** is generated, for example:
+And an internal interface:
 
-* `../AndroidSource/Java/code_gen/<ModuleName>Interface.java`
+- `../AndroidSource/Java/code_gen/<ModuleName>Interface.java`
 
-✅ Your implementation should implement that interface.
-
-### Why this is good
-
-* The interface forces your Java/Kotlin implementation to stay in sync with GMIDL
-* When you regenerate, compile errors immediately point to missing functions
-
-> 📝 Tip: Treat the interface as the “contract.” If GMIDL changes, you update your implementation accordingly.
+Your implementation should implement that interface. When you regenerate, compile errors immediately surface any missing functions.
 
 ---
 
-# 🖥️ Native Targets (Desktop + Consoles + JNI + Apple Native)
+## Native Targets (Desktop, Consoles, JNI, Apple Native)
 
-This applies to:
-
-- ✅ Windows
-- ✅ macOS
-- ✅ Linux
-- ✅ Xbox
-- ✅ PS4 / PS5
-- ✅ Nintendo Switch (see dedicated section below for setup requirements)
-- ✅ Android (JNI mode)
-- ✅ iOS/tvOS (Native mode)
+This applies to: Windows, macOS, Linux, Xbox, PS4/PS5, Nintendo Switch, Android (JNI mode), iOS/tvOS (Native mode).
 
 ### Where you implement
 
-In **`src/`**, typically organized like:
+In `src/`, typically:
 
-* `src/native/` (shared native implementation)
-* `src/windows/`, `src/macos/`, etc. (optional splits)
-* `src/ios/`, `src/tvos/` (platform wrappers if needed)
+- `src/native/` — shared native implementation
+- `src/windows/`, `src/macos/`, etc. — optional platform splits
+- `src/ios/`, `src/tvos/` — platform wrappers if needed
 
-### What you change
-
-In `src/CMakeLists.txt`, you choose which sources compile per platform.
-
-Example pattern:
+### Controlling source selection in CMake
 
 ```cmake
 if(WIN32)
@@ -179,68 +156,38 @@ endif()
 target_sources(${PROJECT_NAME} PRIVATE ${TARGET_SRCS})
 ```
 
-### Build output behavior
+### Build output
 
-* Most targets build a **shared library**
-* iOS/tvOS build a **static slice** that is packaged into an **XCFramework**
-
-> 🧩 Tip: If you support many platforms, use one “core” folder (like `src/native/`) and keep platform folders thin.
+- Most targets build a shared library.
+- iOS/tvOS build a static slice that is packaged into an XCFramework.
 
 ---
 
-# 🍎 iOS / tvOS (ObjC, Swift, Native Modes)
-
-iOS and tvOS development with extgen is designed to:
-
-* ✅ Keep all implementation inside your repository (`src/`)
-* ✅ Allow full Xcode debugging & real-device testing
-* ✅ Avoid manual project injection
-* ✅ Be repeatable and automation-friendly
+## iOS / tvOS (ObjC, Swift, Native Modes)
 
 The integration into the GameMaker-generated Xcode project is handled automatically via a dedicated CMake build target.
 
----
+### Recommended Workflow (macOS)
 
-## ✅ Recommended Workflow (macOS)
-
-### 1) Run extgen
-
-Generate bindings and project files from GMIDL:
+#### 1) Run extgen
 
 ```bash
 extgen --config config.json
 ```
 
----
+#### 2) Configure CMake
 
-### 2) Configure CMake
+Run configure via preset or manually. No manual Xcode steps are needed at this stage.
 
-Run configure (via preset or manually).
-This prepares the extension project and build targets.
+#### 3) Export the GameMaker iOS/tvOS Project
 
-You do **not** need to manually open or inject anything into Xcode.
+From GameMaker, build for iOS/tvOS with **Suppress Run** enabled. This generates the Xcode project for the game.
 
----
+#### 4) Configure the GameMaker Xcode Project Path
 
-### 3) Export the GameMaker iOS/tvOS Project (Suppress Run)
-
-From GameMaker:
-
-* Build for iOS/tvOS
-* Enable **Suppress Run**
-
-This generates the Xcode project for the game.
-
----
-
-### 4) Configure the GameMaker Xcode Project Path
-
-In your CMake configuration (or preset), set:
+In your CMake configuration or preset, set:
 
 ```cmake
-# =============================================================================
-# GameMaker iOS integration (optional)
-# =============================================================================
 set(EXT_GM_XCODEPROJ_OVERRIDE
     "~/GameMakerStudio2/GM_IOS/YourGame/YourGame/YourGame.xcodeproj"
     CACHE FILEPATH "" FORCE)
@@ -248,146 +195,73 @@ set(EXT_GM_XCODEPROJ_OVERRIDE
 set(EXT_GM_APP_TARGET_OVERRIDE "" CACHE STRING "" FORCE)
 ```
 
-### What These Variables Do
+| Variable | Purpose |
+|---|---|
+| `EXT_GM_XCODEPROJ_OVERRIDE` | Path to the GameMaker-generated `.xcodeproj` |
+| `EXT_GM_APP_TARGET_OVERRIDE` | Optional override for the app target name |
 
-| Variable                     | Purpose                                      |
-| ---------------------------- | -------------------------------------------- |
-| `EXT_GM_XCODEPROJ_OVERRIDE`  | Path to the GameMaker-generated `.xcodeproj` |
-| `EXT_GM_APP_TARGET_OVERRIDE` | Optional override for the app target name    |
+`EXT_GM_XCODEPROJ_OVERRIDE` is a `FILEPATH` cache variable, so CMake expands `~`, normalizes the path, and validates it correctly in GUIs and presets.
 
-Because `EXT_GM_XCODEPROJ_OVERRIDE` is a `FILEPATH`, CMake automatically:
-
-* Expands `~`
-* Normalizes the path
-* Validates it properly in GUIs and presets
-
----
-
-### 5) Run the Integration Target
-
-Instead of manually injecting the extension project into Xcode, run:
+#### 5) Run the Integration Target
 
 ```bash
 cmake --build <build-folder> --target integrate_gamemaker
 ```
 
-This target automatically:
+This target adds the extension project to the GameMaker Xcode project, creates the required project references, adds the static library dependency, links it into the correct GameMaker target, and handles repeated runs safely (idempotent).
 
-* Adds the extension project to the GameMaker Xcode project
-* Creates required project references
-* Adds the static library dependency
-* Links it into the correct GameMaker target
-* Safely handles repeated runs (idempotent)
+#### 6) Open the GameMaker Xcode Project
 
-No Xcode UI steps required.
+Open the `.xcodeproj` or workspace. The extension is already integrated — build for device or simulator, debug on real hardware, and edit extension source directly from the injected reference.
 
----
+The integration adds a project reference, not copied files, so edits made in Xcode edit the real extension source.
 
-### 6) Open the GameMaker Xcode Project
+### Typical Iteration Cycle
 
-Now open the GameMaker-generated `.xcodeproj` or workspace.
+1. Edit GMIDL.
+2. Run `extgen`.
+3. Implement logic in `src/`.
+4. Export from GameMaker (Suppress Run).
+5. Run the integration target: `cmake --build <build-folder> --target integrate_gamemaker`
+6. Open Xcode and build/debug.
 
-Your extension is already integrated.
+Re-export from GameMaker, then re-run the integration target whenever the game project changes.
 
-You can:
-
-* Build for device or simulator
-* Debug on real hardware
-* Use full Xcode tooling
-* Edit extension source directly from the injected reference
-
----
-
-## 🧠 How Source Editing Works
-
-The integration adds a **project reference**, not copied files.
-
-That means:
-
-* Editing code inside Xcode edits your real extension source
-* No duplicated files
-* No manual syncing required
-* Clean Git history
-
-Switching between device/simulator is simply a configuration change.
-
----
-
-## 🔁 Typical Iteration Cycle
-
-1. Edit GMIDL
-
-2. Run `extgen`
-
-3. Implement logic in `src/`
-
-4. Export from GameMaker (Suppress Run)
-
-5. Run:
-
-   ```bash
-   cmake --build <build-folder> --target integrate_gamemaker
-   ```
-
-6. Open Xcode and build/debug normally
-
-If you re-export from GameMaker, simply re-run the integration target.
-
----
-
-## 📦 Final Packaging (XCFramework)
-
-When ready for distribution:
+### Final Packaging
 
 ```bash
 cmake --build <build-folder> --target package_ios_xcframework
 cmake --build <build-folder> --target package_tvos_xcframework
 ```
 
-This produces:
-
-* `<ExtensionName>.xcframework`
-* A zipped distribution artifact (if configured)
+Produces `<ExtensionName>.xcframework` and a zipped distribution artifact (if configured).
 
 ---
 
-## 🔥 Why This Workflow Is Preferred
+## Nintendo Switch / PlayStation 4 / PlayStation 5
 
-* No manual Xcode project editing
-* Deterministic and repeatable
-* CI-friendly
-* Safe to re-run after every GameMaker export
-* Single source of truth for extension code
-* Works cleanly for teams
+Console target setup — SDK paths, environment variables, presets, and output artifacts — is covered in the dedicated **[Console Setup](console_setup)** page.
 
 ---
 
-# 🎮 Nintendo Switch / PlayStation 4 / PlayStation 5
+## Summary Table
 
-Console target setup (SDK paths, environment variables, presets, and output artifacts) is covered in the dedicated **[Console Setup](console_setup)** page.
-
----
-
-# ✅ Summary Table
-
-| Target Type               | Where You Implement                            | What You Build             |
-| ------------------------- | ---------------------------------------------- | -------------------------- |
-| Android (Java/Kotlin)     | Android output folder (`../AndroidSource/...`) | No native lib              |
-| Desktop + Consoles + JNI  | `src/` via CMakeLists                          | Shared library             |
-| Nintendo Switch           | `src/` + user-configured SDK paths             | `.nro` + `.nrr` + `.nrs`   |
-| PS4 / PS5                 | `src/` + user-configured SDK paths             | `_ps4.prx` / `_ps5.prx`    |
-| iOS/tvOS Native mode      | `src/` + XCFramework packaging                 | XCFramework                |
-| iOS/tvOS ObjC/Swift modes | `src/` + Xcode dev workflow                    | XCFramework (final)        |
+| Target | Where you implement | What you build |
+|---|---|---|
+| Android (Java/Kotlin) | Android output folder (`../AndroidSource/...`) | No native lib |
+| Desktop + Consoles + JNI | `src/` via CMakeLists | Shared library |
+| Nintendo Switch | `src/` + user-configured SDK paths | `.nro` + `.nrr` + `.nrs` |
+| PS4 / PS5 | `src/` + user-configured SDK paths | `_ps4.prx` / `_ps5.prx` |
+| iOS/tvOS Native mode | `src/` + XCFramework packaging | XCFramework |
+| iOS/tvOS ObjC/Swift modes | `src/` + Xcode dev workflow | XCFramework |
 
 ---
 
-## 🧠 Best Practices
+## Best Practices
 
-- ✅ Keep **core logic platform-agnostic** (`src/native/`)
-- ✅ Use platform folders only for wrappers/entry points
-- ✅ Keep `src/CMakeLists.txt` clean and explicit
-- ✅ Always maintain the **XCFramework public header list** for Apple targets
-- ✅ For console targets (Switch, PS4, PS5): never commit SDK paths — always use `CMakeUserPresets.json` (gitignored). See [Console Setup](console_setup).
-- ✅ Use preprocessor defines (`OS_SWITCH`, `OS_WINDOWS`, etc.) for platform-specific code
-- ✅ Regenerate often — treat “compile errors after regeneration” as your update checklist
-
+- Keep core logic platform-agnostic in `src/native/`. Use platform folders only for wrappers and entry points.
+- Keep `src/CMakeLists.txt` explicit about which sources compile on which platform.
+- Maintain the XCFramework public header list for Apple targets whenever you change the `src/ios` or `src/tvos` layout.
+- For console targets (Switch, PS4, PS5): never commit SDK paths. Always use `CMakeUserPresets.json` (gitignored). See [Console Setup](console_setup).
+- Use the provided preprocessor defines (`OS_SWITCH`, `OS_WINDOWS`, etc.) for platform-specific code.
+- Regenerate often. Compile errors after regeneration indicate which functions need updating — treat them as a checklist.
