@@ -58,11 +58,11 @@ Setting this as a system environment variable (Control Panel → System → Envi
   "cacheVariables": {
     "CMAKE_C_COMPILER": {
       "type": "FILEPATH",
-      "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
+      "value": "$env{NINTENDO_SDK_ROOT}/path/to/clang-cl.exe"
     },
     "CMAKE_CXX_COMPILER": {
       "type": "FILEPATH",
-      "value": "$env{NINTENDO_SDK_ROOT}/Compilers/NintendoClang/bin/clang-cl.exe"
+      "value": "$env{NINTENDO_SDK_ROOT}/path/to/bin/clang-cl.exe"
     },
     "NINTENDO_SDK_PROPS_PATH": "Build/VcProjectUtility/ImportNintendoSdk.props"
   }
@@ -122,15 +122,15 @@ SCE_ORBIS_SDK_DIR=C:\Program Files (x86)\SCE\ORBIS SDKs\<version>
   "cacheVariables": {
     "CMAKE_C_COMPILER": {
       "type": "FILEPATH",
-      "value": "$env{SCE_ORBIS_SDK_DIR}/host_tools/bin/orbis-clang.exe"
+      "value": "$env{SCE_ORBIS_SDK_DIR}/path/to/orbis-clang.exe"
     },
     "CMAKE_CXX_COMPILER": {
       "type": "FILEPATH",
-      "value": "$env{SCE_ORBIS_SDK_DIR}/host_tools/bin/orbis-clang++.exe"
+      "value": "$env{SCE_ORBIS_SDK_DIR}/path/to/orbis-clang++.exe"
     },
     "CMAKE_LINKER": {
       "type": "FILEPATH",
-      "value": "$env{SCE_ORBIS_SDK_DIR}/host_tools/bin/orbis-ld.exe"
+      "value": "$env{SCE_ORBIS_SDK_DIR}/path/to/bin/orbis-ld.exe"
     }
   }
 }
@@ -189,15 +189,15 @@ SCE_PROSPERO_SDK_DIR=C:\Program Files (x86)\SCE\Prospero SDKs\<version>
   "cacheVariables": {
     "CMAKE_C_COMPILER": {
       "type": "FILEPATH",
-      "value": "$env{SCE_PROSPERO_SDK_DIR}/host_tools/bin/prospero-clang.exe"
+      "value": "$env{SCE_PROSPERO_SDK_DIR}/path/to/prospero-clang.exe"
     },
     "CMAKE_CXX_COMPILER": {
       "type": "FILEPATH",
-      "value": "$env{SCE_PROSPERO_SDK_DIR}/host_tools/bin/prospero-clang.exe"
+      "value": "$env{SCE_PROSPERO_SDK_DIR}/path/to/prospero-clang.exe"
     },
     "CMAKE_LINKER": {
       "type": "FILEPATH",
-      "value": "$env{SCE_PROSPERO_SDK_DIR}/host_tools/bin/prospero-lld.exe"
+      "value": "$env{SCE_PROSPERO_SDK_DIR}/path/to/prospero-lld.exe"
     }
   }
 }
