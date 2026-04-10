@@ -204,15 +204,31 @@ set(EXT_GM_APP_TARGET_OVERRIDE "" CACHE STRING "" FORCE)
 
 #### 5) Run the Integration Target
 
+##### Visual Studio Code
+
+1. Select configure: `iOS: Integrate into GameMaker Xcode project`
+![](assets/extgen_img8.png)
+
+2. The edit the build options
+![](assets/extgen_img6.png)
+
+3. Finally select `integrate_gamemaker` from the drop down menu
+![](assets/extgen_img9.png)
+
+4. Build the project
+![](assets/extgen_img10.png)
+
+##### Command Line Interface
+
 ```bash
 cmake --build <build-folder> --target integrate_gamemaker
 ```
 
 This target adds the extension project to the GameMaker Xcode project, creates the required project references, adds the static library dependency, links it into the correct GameMaker target, and handles repeated runs safely (idempotent).
 
-#### 6) Open the GameMaker Xcode Project
+#### 6) Check the GameMaker Xcode Project
 
-Open the `.xcodeproj` or workspace. The extension is already integrated - build for device or simulator, debug on real hardware, and edit extension source directly from the injected reference.
+The extension will be automatically integrated - build for device or simulator, debug on real hardware, and edit extension source directly from the injected reference.
 
 The integration adds a project reference, not copied files, so edits made in Xcode edit the real extension source.
 
@@ -228,6 +244,19 @@ The integration adds a project reference, not copied files, so edits made in Xco
 Re-export from GameMaker, then re-run the integration target whenever the game project changes.
 
 ### Final Packaging
+
+#### Visual Studio Code
+
+1. Select configure (iOS XCFramework) and edit the build options
+![](assets/extgen_img5.png)
+
+2. Select `package_ios_xcframework` this will create a xcframework
+![](assets/extgen_img7.png)
+
+3. Build your project (builds and zips the framework into the output directory)
+![](assets/extgen_img10.png)
+
+#### Command Line Interface
 
 ```bash
 cmake --build <build-folder> --target package_ios_xcframework

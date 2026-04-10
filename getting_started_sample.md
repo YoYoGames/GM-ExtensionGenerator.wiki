@@ -276,7 +276,20 @@ No changes are needed for this sample. Add more `file(GLOB ...)` branches when y
 
 ## Build (Windows)
 
-### 1. Configure
+### Visual Studio Code
+
+1. Edit the configuration
+![](assets/extgen_img1.png)
+
+2. Selecte `Windows x64` (you can use either Debug or Release)
+![](assets/extgen_img3.png)
+
+3. Press the build button (note your configs will be different than then ones present in the image below, it's okay)
+![](assets/extgen_img10.png)
+
+### Command Line Interface
+
+#### 1. Configure
 
 ```bash
 cmake --preset windows-debug
@@ -288,13 +301,13 @@ Or for release:
 cmake --preset windows-release
 ```
 
-### 2. Build
+#### 2. Build
 
 ```bash
 cmake --build --preset windows-debug
 ```
 
-### 3. Output
+#### 3. Output
 
 The post-build step copies the DLL to the extension output folder next to your `.yyp`.
 
