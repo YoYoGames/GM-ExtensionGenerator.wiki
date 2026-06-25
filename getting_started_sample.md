@@ -66,7 +66,10 @@ source/
     "extension": {
       "mode": "patch",
       "path": "../../../extensions/Counter.yy"
-    }
+    },
+    "runtime": {
+      "outputFile": "../../../scripts/ExtensionCore_runtime/ExtensionCore_runtime.gml"
+    },
   }
 }
 ```
@@ -99,6 +102,8 @@ The `wrappers.extensionFileName` is the name of the generic file inside the exte
 > [!NOTE]
 > `targets.<targetName>` is **enable by default** if the entry exists. So if you want to disable it you need to manually set `targets.windows.enabled = false` this will disable it. The same applies to other sections that also have "enabled" properties.
 
+> [!NOTE]
+> For GMRT compatibility you will need to also turn on the `gamemaker.injectors = {}` nothing else needs to be added here the entry just needs to exist. This will tell extgen to generate some code injectors that are picked up by the GMRT compiler during project build.
 ---
 
 ## spec.gmidl
