@@ -87,9 +87,6 @@ The `wrappers.extensionFileName` is the name of the generic file inside the exte
 > [!IMPORTANT]
 > This extension file MUST exist extgen will not add new files to your project.
 
-> [!NOTE]
-> `targets.<targetName>` is **enable by default** if the entry exists. So if you want to disable it you need to manually set `targets.windows.enabled = false` this will disable it.
-
 > [!TIP]
 > You also have a `gamemaker.runtime` that you can configure:
 > 
@@ -98,6 +95,9 @@ The `wrappers.extensionFileName` is the name of the generic file inside the exte
 > ```
 > 
 > This tells extgen to also write the runtime functions it needs to work. This runtime is shared across all extensions so if you already have it from another extension you can ignore this entry. Note as with previous project files this file needs to be created manually from the IDE.
+
+> [!NOTE]
+> `targets.<targetName>` is **enable by default** if the entry exists. So if you want to disable it you need to manually set `targets.windows.enabled = false` this will disable it. The same applies to other sections that also have "enabled" properties.
 
 ---
 
