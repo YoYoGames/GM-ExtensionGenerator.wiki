@@ -25,16 +25,18 @@ A `Counter` extension that:
 
 ## Project Layout
 
-Run extgen with `--init` to create the project folder. The argument is the full path to where the CMake project will live - extgen writes `config.json` and `extgen.schema.json` directly into that folder.
+Open GameMaker IDE and start by creating and extension **Counter** (this will create the following path `<project_root>/extensions/Counter/Counter.yy`). Now make sure we add a new file to the extension we will use a generic file (`.ext`) and call it `Counter.ext`. Now inside the extension lets create a `source` folder (this is the standard we use for our official extensions).
+
+Run extgen with `--init` to create the project folder. The argument is the full path to where the CMake project will live - extgen writes `config.json` and `extgen.schema.json` directly into that folder. 
 
 ```bash
-extgen --init path/to/counter
+extgen --init "<project_root>/extensions/Counter/source"
 ```
 
 This generates:
 
 ```
-counter/
+source/
   config.json
   extgen.schema.json
 ```
@@ -49,7 +51,7 @@ counter/
 {
   "$schema": "./extgen.schema.json",
   "name": "Counter",
-  "gmidl": "spec.gmidl",
+  "input": "spec.gmidl",
   "targets": {
     "windows": {
       "enabled": true
@@ -57,19 +59,33 @@ counter/
   },
   "gamemaker": {
     "wrappers": {
-      "output": "../scripts/Counter_api/Counter_api.gml"
+      "outputFile": "../../../scripts/Counter_api/Counter_api.gml"
+      "extensionName": "Counter",
+      "extensionFileName": "Counter.ext"
     },
     "extension": {
       "mode": "patch",
-      "path": "../Counter.yy"
+      "path": "../../../extensions/Counter.yy"
     }
   }
 }
 ```
 
-The `wrappers.output` path is relative to `config.json`. Adjust it to match your GameMaker project layout.
+The `wrappers.outputFile` path is relative to `config.json`. Adjust it to match your GameMaker project layout.
+
+> [!IMPORTANT]
+> This GML file MUST exist as extgen will not add new files to your project.
+
+The `wrappers.extensionName` is the name of the extension. Adjust it to match your extension name (Counter).
+The `wrappers.extensionFileName` is the name of the generic file inside the extension. Adjust it to match the extension file name you are using (Counter.ext).
+
+> [!NOTE]
+> The entries `wrappers.extensionName` and `wrappers.extensionFileName` are optional **if the extension name and filename uses the same name as the GMIDL module name**.
 
 `extension.mode = patch` means extgen edits an existing GameMaker extension asset rather than creating a new one. Set `extension.path` to the `.yy` file of the extension you have already created in GameMaker.
+
+> [!IMPORTANT]
+> This extension file MUST exist extgen will not add new files to your project.
 
 ---
 
