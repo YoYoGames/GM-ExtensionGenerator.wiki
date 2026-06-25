@@ -103,7 +103,7 @@ The `wrappers.extensionFileName` is the name of the generic file inside the exte
 > `targets.<targetName>` is **enable by default** if the entry exists. So if you want to disable it you need to manually set `targets.windows.enabled = false` this will disable it. The same applies to other sections that also have "enabled" properties.
 
 > [!IMPORTANT]
-> For GMRT compatibility you will need to also turn on the `gamemaker.injectors = {}` nothing else needs to be added here the entry just needs to exist. This will tell extgen to generate some code injectors that are picked up by the GMRT compiler during project build.
+> For GMRT compatibility you will need to also turn on the `gamemaker.injectors = {}` nothing else needs to be added here the entry just needs to exist. This will tell extgen to generate some code injectors that are picked up by the GMRT compiler during project build. You can specify an `"outputFolder"` property that is **relative to the `config.json` file**. The default is "../injections" which falls correctly into your `<extension_folder>/injections` where it should be. Adjust accordingly.
 
 ---
 
