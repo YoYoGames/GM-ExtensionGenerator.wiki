@@ -326,19 +326,19 @@ No changes are needed for this sample. Add more `file(GLOB ...)` branches when y
 #### 1. Configure
 
 ```bash
-cmake --preset windows-debug
+cmake --preset win-x64-debug
 ```
 
 Or for release:
 
 ```bash
-cmake --preset windows-release
+cmake --preset win-x64-release
 ```
 
 #### 2. Build
 
 ```bash
-cmake --build --preset windows-debug
+cmake --build --preset win-x64-debug
 ```
 
 #### 3. Output
