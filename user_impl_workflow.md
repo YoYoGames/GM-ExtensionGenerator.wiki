@@ -161,6 +161,46 @@ target_sources(${PROJECT_NAME} PRIVATE ${TARGET_SRCS})
 - Most targets build a shared library.
 - iOS/tvOS build a static slice that is packaged into an XCFramework.
 
+### Letting GML open files an SDK returns
+
+GameMaker's file functions (`file_*`, `buffer_load`, `sprite_add` and so on) only accept paths inside the game's sandbox. An SDK often hands back paths outside it: a controller glyph image, an installed mod folder, a downloaded file. Before your extension returns such a path to GML, add it to the runner's whitelist with the helpers in `code_gen/core/GMExtUtils.h`:
+
+```cpp
+#include "GMExtUtils.h"
+
+// A single file the game should be able to read
+gm::files::AllowFile(glyphPath);
+
+// A folder: everything under it can be read
+gm::files::AllowDirectory(modFolder);
+
+// Only if the game must also write or delete there
+gm::files::AllowDirectory(exportFolder, gm::files::Access::ReadWrite);
+```
+
+- **Access:** `Access::Read` is the default. Use it for anything the SDK owns. Only pass `Access::ReadWrite` when the game really has to write there.
+- **Paths:** pass an absolute path. Null or empty paths are ignored.
+- **Directories:** a directory allows everything under it, and nothing else. `.../1` doesn't also allow `.../12`. You don't need to add a trailing separator yourself.
+- **Repeats are cheap:** a path that is already allowed with at least the requested access is skipped after one lookup, so it's fine to call these every time you return the path (every frame, for example).
+- **Threading:** call them on the game thread, after the runner has initialised the extension (so not from a static initialiser or from `DllMain`).
+
+#### Which runner does what
+
+The same call works on both runners. The generated glue picks the right mechanism at run time.
+
+| Runner | What happens |
+|---|---|
+| GMRT v0.23 or newer | The path goes to GMRT's `ExtensionFiles_AllowPath`, with the access you asked for. |
+| GMRT older than v0.23 | Nothing is added. The extension logs one warning, and the game's file functions refuse the path as before. |
+| Classic runner, Windows and macOS | `Read` adds the path to the bundle whitelist. `ReadWrite` also adds it to the save whitelist. |
+| Classic runner, Linux | Reads there check the save whitelist, so the path always goes on both lists. `Read` therefore also allows writing on Linux. |
+
+GMRT v0.23 also fixes how GMRT matches whitelist entries. Before v0.23, a file entry could also allow other paths, and a directory entry didn't always keep paths inside that directory. Extensions that allow paths should require GMRT v0.23 or newer.
+
+#### Updating an existing extension
+
+`gm::files` was added to extgen in November 2026. Regenerate your extension with a current extgen to get it: `GMExtUtils.h`, `GMExtUtils.cpp` and the GMRT injection all change. Extensions that don't call the helpers behave exactly as before.
+
 ---
 
 ## iOS / tvOS (ObjC, Swift, Native Modes)
