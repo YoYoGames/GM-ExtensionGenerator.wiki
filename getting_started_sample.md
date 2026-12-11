@@ -59,17 +59,17 @@ source/
   },
   "gamemaker": {
     "wrappers": {
-      "outputFile": "../../../scripts/Counter_api/Counter_api.gml"
+      "outputFile": "../../../scripts/Counter_api/Counter_api.gml",
       "extensionName": "Counter",
       "extensionFileName": "Counter.ext"
     },
     "extension": {
       "mode": "patch",
-      "path": "../../../extensions/Counter.yy"
+      "outputFile": "../Counter.yy"
     },
     "runtime": {
       "outputFile": "../../../scripts/ExtensionCore_runtime/ExtensionCore_runtime.gml"
-    },
+    }
   }
 }
 ```
@@ -85,7 +85,7 @@ The `wrappers.extensionFileName` is the name of the generic file inside the exte
 > [!NOTE]
 > The entries `wrappers.extensionName` and `wrappers.extensionFileName` are optional **if the extension name and filename uses the same name as the GMIDL module name**.
 
-`extension.mode = patch` means extgen edits an existing GameMaker extension asset rather than creating a new one. Set `extension.path` to the `.yy` file of the extension you have already created in GameMaker.
+`extension.mode = patch` means extgen edits an existing GameMaker extension asset rather than creating a new one. Set `extension.outputFile` to the `.yy` file of the extension you have already created in GameMaker. Like the other paths, it is relative to `config.json`, so from `extensions/Counter/source` the extension is `../Counter.yy`.
 
 > [!IMPORTANT]
 > This extension file MUST exist extgen will not add new files to your project.
@@ -116,7 +116,7 @@ Create `spec.gmidl` in the same folder as `config.json`.
 module Counter;
 
 [global, bind = typed_gml]
-enum CounterStatus
+enum CounterStatus : int32
 {
     Ok      = 0,
     Clamped = 1,

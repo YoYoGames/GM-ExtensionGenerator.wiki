@@ -17,6 +17,7 @@ GMIDL (GameMaker Interface Definition Language) is how you describe your extensi
 9. [Enums](#9-enums)
 10. [Quick Rules Summary](#10-quick-rules-summary)
 11. [Special Types: Functions & Buffers](#11-special-types-functions--buffers)
+12. [Constants](#12-constants)
 
 ---
 
@@ -178,7 +179,7 @@ There are two ways to declare types.
 These can be written directly after `:`:
 
 ```
-double
+real
 float
 int32
 uint32
@@ -453,6 +454,7 @@ enum ActivityActionTypes
    enum SmallEnum { A = 0, B = 1 }
    ```
 4. Enum member values must be numeric integers.
+5. Without an underlying type an enum is 64-bit (`int64`). The Android Java target can't use 64-bit enums, and generation fails with "Java enums cannot use 64-bit underlying types", so give enums an explicit type such as `: int32`.
 
 ---
 
@@ -461,7 +463,7 @@ enum ActivityActionTypes
 ### Direct types (no `type_hint` needed)
 
 ```
-double  float  int32  uint32  int64  bool  string  object  array  gmval  func  unit
+real  float  int32  uint32  int64  bool  string  object  array  gmval  func  unit
 ```
 
 ### Requires `type_hint`
@@ -586,3 +588,25 @@ writer.writeBytes(ptr, size);
 Use `func` for async callbacks, `buffer` for binary payloads, structs for typed data, and enums for strongly typed states.
 
 This restriction ensures a stable ABI and consistent cross-platform behavior (C++, GMRT, legacy runner, all supported platforms).
+
+---
+
+## 12. Constants
+
+Declare a constant with `const`, a type and a value:
+
+```gmidl
+const MY_EXT_VERSION : int32 = 3;
+const MY_EXT_NAME : string = "MyExtension";
+```
+
+Each constant becomes a GML `#macro` and a native constant with the same value:
+
+| Output | Generated |
+|---|---|
+| GML | `#macro MY_EXT_VERSION 3` |
+| C++ | `inline constexpr std::int32_t MY_EXT_VERSION = 3;` in `namespace gm_consts` (write `gm_consts::MY_EXT_VERSION`) |
+| Java | `public static final int MY_EXT_VERSION = 3;` |
+
+> [!IMPORTANT]
+> The keyword is `const`. A line written with `constant` instead is accepted without an error, but generates nothing.
