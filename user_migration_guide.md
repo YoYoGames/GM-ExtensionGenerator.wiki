@@ -156,8 +156,9 @@ enum HelloMode : int32
 ### In short
 
 Before, your native code raised an *Async - Social* event, and you read the result from `async_load` in an object's
-event. Now your GML passes a function when it calls the extension, and the native code calls that function when the
-work is done.
+event. Callbacks are the intended replacement, and we recommend them: your GML passes a function when it calls the
+extension, and the native code calls that function when the work is done. The result arrives where the call was
+made, with real types, instead of in a shared event that every async result passes through.
 
 ### Technical
 
@@ -475,7 +476,7 @@ hello_later(function(_v) { show_debug_message(_v); }); // prints 3 on the next f
    functions, and every async event you raise.
 2. **Write the spec.** Give each argument its real type, not `real` or `string`. Turn handles into `uint64`,
    buffer addresses into `buffer`, JSON or ds_map results into structs, related macros into enums, and async events
-   into `func` callbacks.
+   into `func` callbacks (recommended).
 3. **Point `config.json` at the existing extension.** Use `"mode": "patch"`, with `extensionName` and
    `extensionFileName` if they differ from the module name. extgen **replaces the function list of that one
    extension file**. Your other files, such as a `.js` for HTML5, are left alone.
