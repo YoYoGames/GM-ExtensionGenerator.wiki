@@ -48,6 +48,7 @@ extgen --config ./my-extension/config.json
 - **[GMIDL Introduction](user_gmidl_docs)** - declaring functions, classes, and enums
 - **[Implementation Workflow](user_impl_workflow)** - recommended workflows for each target
 - **[Console Setup](console_setup)** - SDK configuration for Switch, PS4, and PS5
+- **[Migrating a Legacy Extension](user_migration_guide)** - moving an extension made in the IDE's extension editor to extgen, with an old-vs-new comparison and a multi-platform example
 
 ### Development
 

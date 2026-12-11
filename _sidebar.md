@@ -7,6 +7,7 @@
  * [Implementation Workflow](user_impl_workflow)
  * [Console Setup](console_setup)
  * [Getting Started: Sample](getting_started_sample)
+ * [Migrating a Legacy Extension](user_migration_guide)
 
 ### Developers
 
